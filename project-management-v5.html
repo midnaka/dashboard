@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão - Proposta de UI/UX v5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #F8F9FB; --bg-secondary: #FFFFFF; --bg-tertiary: #F1F3F6; --bg-card: #FFFFFF; --bg-hover: #F1F3F6;
+            --brand-dark: #141C26; --brand-dark-light: #1E2A3A;
+            --text-primary: #141C26; --text-secondary: #4B5563; --text-muted: #9CA3AF;
+            --accent-primary: #3B82F6; --accent-hover: #2563EB;
+            --team-comercial: #F59E0B; --team-criacao: #8B5CF6; --team-executivo: #10B981; --team-obras: #EF4444; --team-compras: #06B6D4;
+            --status-urgent: #EF4444; --status-pending: #F59E0B; --status-progress: #3B82F6; --status-done: #10B981; --status-review: #8B5CF6;
+            --border-color: #E5E7EB; --border-light: #D1D5DB;
+            --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08); --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --transition: all 0.2s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+        .app-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--brand-dark); display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
+        .logo { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; color: #FFFFFF; }
+        .logo-icon { width: 30px; height: 30px; background: linear-gradient(135deg, var(--accent-primary), var(--team-criacao)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: white; }
+        .nav-section { padding: 12px 10px; }
+        .nav-section-title { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; padding: 6px 12px; margin-bottom: 4px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-md); cursor: pointer; transition: var(--transition); color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 500; }
+        .nav-item:hover { background: rgba(255,255,255,0.1); color: #FFFFFF; }
+        .nav-item.active { background: var(--accent-primary); color: white; }
+        .nav-item-icon { width: 18px; height: 18px; opacity: 0.8; }
+        .team-indicator { width: 8px; height: 8px; border-radius: 50%; margin-left: auto; }
+        .nav-actions { padding: 12px 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .action-btn { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius-md); cursor: pointer; transition: var(--transition); color: rgba(255,255,255,0.8); font-size: 12px; font-weight: 500; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 6px; width: 100%; }
+        .action-btn:hover { background: rgba(255,255,255,0.15); }
+        .action-btn svg { width: 16px; height: 16px; opacity: 0.8; }
+        .user-section { margin-top: auto; padding: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .user-card { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: var(--radius-md); }
+        .user-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, var(--team-comercial), var(--team-criacao)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; color: white; }
+        .user-info { flex: 1; }
+        .user-name { font-size: 13px; font-weight: 600; color: #FFFFFF; }
+        .user-role { font-size: 11px; color: rgba(255,255,255,0.5); }
+        .main-content { flex: 1; margin-left: 260px; display: flex; flex-direction: column; }
+        .header { background: var(--brand-dark); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .page-title { font-size: 18px; font-weight: 700; color: #FFFFFF; }
+        .breadcrumb { font-size: 12px; color: rgba(255,255,255,0.5); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .search-box { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); padding: 8px 14px; width: 260px; }
+        .search-box input { background: none; border: none; color: #FFFFFF; font-size: 13px; width: 100%; outline: none; }
+        .search-box input::placeholder { color: rgba(255,255,255,0.5); }
+        .icon-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); cursor: pointer; color: rgba(255,255,255,0.7); position: relative; }
+        .icon-btn:hover { background: rgba(255,255,255,0.15); color: #FFFFFF; }
+        .notification-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--status-urgent); border-radius: 50%; }
+        .view-tabs { display: flex; gap: 6px; padding: 12px 28px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .view-tab { padding: 8px 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 500; cursor: pointer; transition: var(--transition); color: var(--text-secondary); border: 1px solid transparent; }
+        .view-tab:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+        .view-tab.active { background: var(--brand-dark); color: white; }
+        .content-area { flex: 1; padding: 20px 28px; overflow-y: auto; }
+        .view-container { display: none; }
+        .view-container.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-sm); }
+        .stat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .stat-icon { width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; }
+        .stat-icon.aprovacao { background: rgba(245, 158, 11, 0.15); color: var(--team-comercial); }
+        .stat-icon.assinados { background: rgba(139, 92, 246, 0.15); color: var(--team-criacao); }
+        .stat-icon.obras { background: rgba(239, 68, 68, 0.15); color: var(--team-obras); }
+        .stat-icon.finalizadas { background: rgba(16, 185, 129, 0.15); color: var(--team-executivo); }
+        .stat-trend { font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 3px; }
+        .stat-trend.up { color: var(--team-executivo); }
+        .stat-value { font-size: 28px; font-weight: 700; margin-bottom: 2px; font-family: 'JetBrains Mono', monospace; }
+        .stat-label { font-size: 12px; color: var(--text-muted); }
+        .dashboard-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+        .dashboard-main, .dashboard-sidebar { display: flex; flex-direction: column; gap: 20px; }
+        .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+        .card-header { padding: 14px 16px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: var(--bg-tertiary); flex-wrap: wrap; gap: 10px; }
+        .card-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .card-title-icon { width: 18px; height: 18px; color: var(--accent-primary); }
+        .card-header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .card-body { padding: 14px 16px; }
+        .btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: var(--radius-md); font-size: 12px; font-weight: 500; cursor: pointer; transition: var(--transition); border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); }
+        .btn:hover { background: var(--bg-tertiary); }
+        .btn-primary { background: var(--accent-primary); border-color: var(--accent-primary); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-sm { padding: 5px 10px; font-size: 11px; }
+        .btn svg { width: 14px; height: 14px; }
+        .filter-chip { padding: 4px 10px; border-radius: 16px; font-size: 11px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-secondary); }
+        .filter-chip:hover { background: var(--bg-tertiary); }
+        .filter-chip.active { background: var(--brand-dark); color: white; border-color: var(--brand-dark); }
+        .filter-select { padding: 5px 10px; border-radius: var(--radius-md); font-size: 11px; border: 1px solid var(--border-color); background: var(--bg-secondary); cursor: pointer; }
+        .task-sections { display: flex; flex-direction: column; gap: 2px; }
+        .task-section { border-bottom: 1px solid var(--border-color); }
+        .task-section:last-child { border-bottom: none; }
+        .task-section-header { display: flex; align-items: center; gap: 10px; padding: 12px 0; cursor: pointer; }
+        .task-section-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .task-section-dot.atrasadas { background: var(--status-urgent); }
+        .task-section-dot.hoje { background: var(--team-comercial); }
+        .task-section-dot.proximas { background: var(--accent-primary); }
+        .task-section-title { font-size: 13px; font-weight: 600; flex: 1; }
+        .task-section-count { font-size: 11px; color: var(--text-muted); background: var(--bg-tertiary); padding: 3px 8px; border-radius: 16px; }
+        .task-list { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
+        .task-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-tertiary); border-radius: var(--radius-md); cursor: pointer; transition: var(--transition); border: 1px solid transparent; }
+        .task-item:hover { background: var(--bg-hover); border-color: var(--border-light); }
+        .task-checkbox { width: 16px; height: 16px; border: 2px solid var(--border-light); border-radius: 4px; flex-shrink: 0; cursor: pointer; }
+        .task-content { flex: 1; min-width: 0; }
+        .task-title { font-size: 12px; font-weight: 500; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .task-meta { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--text-muted); }
+        .task-project { display: flex; align-items: center; gap: 4px; }
+        .task-project-dot { width: 5px; height: 5px; border-radius: 50%; }
+        .task-due { display: flex; align-items: center; gap: 3px; }
+        .task-due.overdue { color: var(--status-urgent); }
+        .task-team-badge { padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 600; text-transform: uppercase; }
+        .task-team-badge.comercial { background: rgba(245, 158, 11, 0.15); color: var(--team-comercial); }
+        .task-team-badge.criacao { background: rgba(139, 92, 246, 0.15); color: var(--team-criacao); }
+        .task-team-badge.executivo { background: rgba(16, 185, 129, 0.15); color: var(--team-executivo); }
+        .task-team-badge.obras { background: rgba(239, 68, 68, 0.15); color: var(--team-obras); }
+        .task-team-badge.compras { background: rgba(6, 182, 212, 0.15); color: var(--team-compras); }
+        .activity-tabs { display: flex; gap: 3px; margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; flex-wrap: wrap; }
+        .activity-tab { padding: 5px 10px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 500; cursor: pointer; color: var(--text-muted); }
+        .activity-tab:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+        .activity-tab.active { background: var(--brand-dark); color: white; }
+        .activity-list { display: flex; flex-direction: column; gap: 10px; }
+        .activity-item { display: flex; gap: 10px; }
+        .activity-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+        .activity-content { flex: 1; }
+        .activity-text { font-size: 11px; line-height: 1.4; margin-bottom: 2px; }
+        .activity-text strong { color: var(--text-primary); }
+        .activity-project { color: var(--accent-primary); font-weight: 500; }
+        .activity-time { font-size: 10px; color: var(--text-muted); }
+        .quick-actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .quick-action-card { padding: 14px; border-radius: var(--radius-md); background: var(--bg-tertiary); border: 1px solid var(--border-color); cursor: pointer; transition: var(--transition); }
+        .quick-action-card:hover { background: var(--bg-hover); border-color: var(--accent-primary); transform: translateY(-2px); }
+        .quick-action-icon { width: 32px; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+        .quick-action-icon.relatorio { background: rgba(239, 68, 68, 0.15); color: var(--team-obras); }
+        .quick-action-icon.solicitacao { background: rgba(6, 182, 212, 0.15); color: var(--team-compras); }
+        .quick-action-icon.pedido { background: rgba(139, 92, 246, 0.15); color: var(--team-criacao); }
+        .quick-action-icon.aquisicao { background: rgba(16, 185, 129, 0.15); color: var(--team-executivo); }
+        .quick-action-title { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+        .quick-action-desc { font-size: 10px; color: var(--text-muted); line-height: 1.3; }
+        .hours-summary { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+        .hours-total { text-align: center; }
+        .hours-value { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+        .hours-label { font-size: 10px; color: var(--text-muted); }
+        .hours-chart-container { flex: 1; height: 55px; }
+        .hours-proportion-bar { height: 18px; background: var(--bg-tertiary); border-radius: 5px; display: flex; overflow: hidden; margin-bottom: 10px; }
+        .hours-proportion-segment { height: 100%; }
+        .hours-breakdown { display: flex; flex-direction: column; gap: 6px; }
+        .hours-task { display: flex; align-items: center; gap: 6px; }
+        .hours-task-color { width: 8px; height: 8px; border-radius: 2px; }
+        .hours-task-info { flex: 1; display: flex; justify-content: space-between; }
+        .hours-task-name { font-size: 11px; color: var(--text-secondary); }
+        .hours-task-time { font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        /* Pipeline & Board styles */
+        .pipeline-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 14px; }
+        .pipeline-filters { display: flex; gap: 10px; flex-wrap: wrap; }
+        .pipeline-legend { display: flex; align-items: center; gap: 14px; font-size: 11px; color: var(--text-muted); }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+        .pipeline-container { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 14px; }
+        .pipeline-column { min-width: 260px; max-width: 260px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); display: flex; flex-direction: column; max-height: calc(100vh - 260px); }
+        .pipeline-column-header { padding: 12px 14px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 8px; background: var(--bg-tertiary); }
+        .pipeline-column-indicator { width: 3px; height: 18px; border-radius: 2px; }
+        .pipeline-column-indicator.comercial { background: var(--team-comercial); }
+        .pipeline-column-indicator.criacao { background: var(--team-criacao); }
+        .pipeline-column-indicator.executivo { background: var(--team-executivo); }
+        .pipeline-column-indicator.obras { background: var(--team-obras); }
+        .pipeline-column-title { font-size: 12px; font-weight: 600; flex: 1; }
+        .pipeline-column-count { font-size: 10px; color: var(--text-muted); background: var(--bg-secondary); padding: 2px 7px; border-radius: 16px; }
+        .pipeline-column-body { padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; flex: 1; background: var(--bg-tertiary); }
+        .pipeline-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px; cursor: pointer; transition: var(--transition); }
+        .pipeline-card:hover { border-color: var(--accent-primary); transform: translateY(-2px); }
+        .pipeline-card.hot { border-left: 3px solid var(--team-comercial); }
+        .pipeline-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 5px; }
+        .pipeline-card-building { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .pipeline-card-urgent { color: var(--team-comercial); font-size: 12px; }
+        .pipeline-card-client { font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+        .pipeline-card-phase { font-size: 10px; color: var(--text-secondary); margin-bottom: 6px; padding: 3px 7px; background: var(--bg-tertiary); border-radius: 3px; display: inline-block; }
+        .pipeline-card-footer { display: flex; align-items: center; justify-content: space-between; }
+        .pipeline-card-assignee { display: flex; align-items: center; gap: 5px; }
+        .pipeline-card-avatar { width: 18px; height: 18px; border-radius: 50%; background: var(--bg-hover); display: flex; align-items: center; justify-content: center; font-size: 7px; font-weight: 600; }
+        .pipeline-card-name { font-size: 10px; color: var(--text-secondary); }
+        .pipeline-card-date { font-size: 9px; color: var(--text-muted); }
+        .pipeline-card-date.overdue { color: var(--status-urgent); }
+        .hot-only-notice { display: flex; align-items: center; gap: 5px; padding: 5px 8px; background: rgba(245, 158, 11, 0.1); border-radius: var(--radius-sm); font-size: 9px; color: var(--team-comercial); margin-bottom: 6px; }
+        .status-badge { padding: 2px 7px; border-radius: 4px; font-size: 9px; font-weight: 600; }
+        .status-badge.aguardando { background: rgba(245, 158, 11, 0.15); color: var(--team-comercial); }
+        .status-badge.aprovado { background: rgba(16, 185, 129, 0.15); color: var(--team-executivo); }
+        .status-badge.revisao { background: rgba(139, 92, 246, 0.15); color: var(--team-criacao); }
+        .status-badge.hot { background: rgba(245, 158, 11, 0.15); color: var(--team-comercial); }
+        .status-badge.entregue { background: rgba(16, 185, 129, 0.15); color: var(--team-executivo); }
+        .status-badge.disponivel { background: rgba(59, 130, 246, 0.15); color: var(--accent-primary); }
+        .status-badge.aviso { background: rgba(239, 68, 68, 0.15); color: var(--status-urgent); }
+        .status-badge.upgrade { background: rgba(139, 92, 246, 0.15); color: var(--team-criacao); }
+        .status-badge.novo { background: rgba(16, 185, 129, 0.15); color: var(--team-executivo); }
+        .team-board-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 14px; }
+        .team-board-title { display: flex; align-items: center; gap: 10px; }
+        .team-board-title h2 { font-size: 16px; font-weight: 700; }
+        .team-badge { padding: 5px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+        .team-badge.comercial { background: rgba(245, 158, 11, 0.15); color: var(--team-comercial); }
+        .team-badge.criacao { background: rgba(139, 92, 246, 0.15); color: var(--team-criacao); }
+        .team-badge.executivo { background: rgba(16, 185, 129, 0.15); color: var(--team-executivo); }
+        .team-badge.obras { background: rgba(239, 68, 68, 0.15); color: var(--team-obras); }
+        .team-badge.compras { background: rgba(6, 182, 212, 0.15); color: var(--team-compras); }
+        .team-board-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+        .filter-btn { padding: 6px 14px; border-radius: var(--radius-md); font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text-secondary); border: 1px solid var(--border-color); background: var(--bg-secondary); }
+        .filter-btn:hover { background: var(--bg-tertiary); }
+        .filter-btn.active { background: var(--brand-dark); color: white; border-color: var(--brand-dark); }
+        .team-board-container { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 14px; }
+        .board-column { min-width: 260px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); display: flex; flex-direction: column; max-height: calc(100vh - 280px); }
+        .board-column-header { padding: 12px 14px; border-bottom: 1px solid var(--border-color); background: var(--bg-tertiary); display: flex; align-items: center; justify-content: space-between; }
+        .board-column-title { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .phase-number { width: 20px; height: 20px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+        .board-column-count { font-size: 10px; color: var(--text-muted); background: var(--bg-secondary); padding: 2px 7px; border-radius: 16px; }
+        .board-column-body { padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; flex: 1; background: var(--bg-tertiary); }
+        .board-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px; cursor: pointer; transition: var(--transition); }
+        .board-card:hover { border-color: var(--accent-primary); transform: translateY(-2px); }
+        .board-card.hot { border-left: 3px solid var(--team-comercial); }
+        .board-card-building { font-size: 12px; font-weight: 600; margin-bottom: 3px; display: flex; align-items: center; gap: 5px; }
+        .board-card-building .hot-icon { color: var(--team-comercial); font-size: 11px; }
+        .board-card-client { font-size: 10px; color: var(--text-secondary); margin-bottom: 6px; }
+        .board-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 9px; }
+        .board-card-date { color: var(--text-muted); }
+        .board-card-matchs { color: var(--text-muted); }
+        .board-card-matchs strong { color: var(--team-comercial); }
+        .board-card-progress { margin-top: 6px; }
+        .progress-bar { height: 4px; background: var(--bg-tertiary); border-radius: 2px; overflow: hidden; margin-bottom: 3px; }
+        .progress-bar-fill { height: 100%; border-radius: 2px; }
+        .progress-label { font-size: 9px; color: var(--text-muted); display: flex; justify-content: space-between; }
+        .board-card-actions { margin-top: 8px; display: flex; gap: 4px; }
+        /* Comercial specific styles */
+        .comercial-layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+        .comercial-sidebar { display: flex; flex-direction: column; gap: 16px; }
+        .comercial-main { display: flex; flex-direction: column; gap: 16px; }
+        .edificio-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px; transition: var(--transition); }
+        .edificio-card:hover { border-color: var(--accent-primary); }
+        .edificio-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .edificio-name { font-size: 13px; font-weight: 600; }
+        .edificio-conjunto { font-size: 10px; color: var(--text-muted); margin-bottom: 6px; }
+        .edificio-info { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+        .edificio-tag { padding: 2px 6px; border-radius: 3px; font-size: 9px; font-weight: 500; }
+        .edificio-tag.area { background: var(--bg-tertiary); color: var(--text-secondary); }
+        .edificio-footer { display: flex; justify-content: space-between; align-items: center; }
+        .edificio-motivo { font-size: 10px; color: var(--text-muted); }
+        .aquisicao-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; }
+        .aquisicao-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .aquisicao-name { font-size: 12px; font-weight: 600; }
+        .aquisicao-status { font-size: 10px; color: var(--text-muted); }
+        .aquisicao-progress { margin-bottom: 6px; }
+        .tarefa-avulsa { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: 6px; }
+        .tarefa-avulsa-checkbox { width: 14px; height: 14px; border: 2px solid var(--border-light); border-radius: 3px; }
+        .tarefa-avulsa-content { flex: 1; }
+        .tarefa-avulsa-title { font-size: 11px; font-weight: 500; }
+        .tarefa-avulsa-meta { font-size: 9px; color: var(--text-muted); }
+        /* Agenda styles */
+        .agenda-layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+        .calendar-container { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; }
+        .calendar-header { padding: 16px; background: var(--bg-tertiary); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
+        .calendar-title { font-size: 16px; font-weight: 600; }
+        .calendar-nav { display: flex; gap: 8px; }
+        .calendar-nav-btn { width: 32px; height: 32px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .calendar-grid { padding: 16px; }
+        .calendar-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+        .calendar-weekday { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 8px; }
+        .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .calendar-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-md); cursor: pointer; transition: var(--transition); font-size: 13px; position: relative; }
+        .calendar-day:hover { background: var(--bg-tertiary); }
+        .calendar-day.today { background: var(--accent-primary); color: white; font-weight: 600; }
+        .calendar-day.has-event::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--team-comercial); }
+        .calendar-day.other-month { color: var(--text-muted); }
+        .agenda-list { display: flex; flex-direction: column; gap: 12px; }
+        .agenda-day-group { }
+        .agenda-day-header { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
+        .agenda-item { display: flex; gap: 12px; padding: 12px; background: var(--bg-tertiary); border-radius: var(--radius-md); border-left: 3px solid var(--accent-primary); }
+        .agenda-item.reuniao { border-left-color: var(--accent-primary); }
+        .agenda-item.visita { border-left-color: var(--team-comercial); }
+        .agenda-item.call { border-left-color: var(--team-criacao); }
+        .agenda-time { text-align: center; min-width: 45px; }
+        .agenda-hour { font-size: 14px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+        .agenda-period { font-size: 9px; color: var(--text-muted); text-transform: uppercase; }
+        .agenda-content { flex: 1; }
+        .agenda-title { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+        .agenda-meta { display: flex; align-items: center; gap: 10px; font-size: 10px; color: var(--text-muted); flex-wrap: wrap; }
+        .agenda-type { padding: 2px 6px; border-radius: 3px; font-size: 9px; font-weight: 600; }
+        .agenda-type.reuniao { background: rgba(59, 130, 246, 0.15); color: var(--accent-primary); }
+        .agenda-type.visita { background: rgba(245, 158, 11, 0.15); color: var(--team-comercial); }
+        .agenda-type.call { background: rgba(139, 92, 246, 0.15); color: var(--team-criacao); }
+        .agenda-participants { display: flex; margin-top: 6px; }
+        .agenda-avatar { width: 20px; height: 20px; border-radius: 50%; background: var(--bg-hover); border: 2px solid white; margin-left: -6px; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 600; }
+        .agenda-avatar:first-child { margin-left: 0; }
+        /* Teams Metrics */
+        .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+        .team-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; }
+        .team-card-header { padding: 14px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px; background: var(--bg-tertiary); }
+        .team-card-icon { width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; }
+        .team-card-icon.comercial { background: rgba(245, 158, 11, 0.15); color: var(--team-comercial); }
+        .team-card-icon.criacao { background: rgba(139, 92, 246, 0.15); color: var(--team-criacao); }
+        .team-card-icon.executivo { background: rgba(16, 185, 129, 0.15); color: var(--team-executivo); }
+        .team-card-icon.obras { background: rgba(239, 68, 68, 0.15); color: var(--team-obras); }
+        .team-card-icon.compras { background: rgba(6, 182, 212, 0.15); color: var(--team-compras); }
+        .team-card-info h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .team-card-info p { font-size: 11px; color: var(--text-muted); }
+        .team-card-body { padding: 14px; }
+        .team-chart-container { height: 140px; margin-bottom: 14px; }
+        .team-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .team-metric { text-align: center; padding: 8px; background: var(--bg-tertiary); border-radius: var(--radius-md); }
+        .team-metric-value { font-size: 18px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-bottom: 2px; }
+        .team-metric-value.positive { color: var(--team-executivo); }
+        .team-metric-value.warning { color: var(--team-comercial); }
+        .team-metric-value.negative { color: var(--status-urgent); }
+        .team-metric-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; }
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--bg-secondary); border-radius: var(--radius-lg); width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+        .modal-title { font-size: 15px; font-weight: 600; }
+        .modal-close { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-muted); }
+        .modal-close:hover { background: var(--bg-tertiary); }
+        .modal-body { padding: 14px 18px; }
+        .form-group { margin-bottom: 12px; }
+        .form-label { display: block; font-size: 11px; font-weight: 500; margin-bottom: 4px; color: var(--text-secondary); }
+        .form-input { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 12px; outline: none; }
+        .form-input:focus { border-color: var(--accent-primary); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 6px; }
+        /* Link button */
+        .link-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 12px; font-weight: 500; color: var(--accent-primary); cursor: pointer; transition: var(--transition); text-decoration: none; }
+        .link-btn:hover { background: var(--accent-primary); color: white; border-color: var(--accent-primary); }
+        .link-btn svg { width: 14px; height: 14px; }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+        .icon { width: 18px; height: 18px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo"><h1><div class="logo-icon">A</div>Arquitetura</h1></div>
+            <nav class="nav-section">
+                <div class="nav-section-title">Principal</div>
+                <div class="nav-item active" data-view="dashboard"><svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>Dashboard</div>
+                <div class="nav-item" data-view="pipeline"><svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>Pipeline</div>
+                <div class="nav-item" data-view="agenda"><svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Agenda</div>
+                <div class="nav-item" data-view="teams"><svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Métricas</div>
+            </nav>
+            <nav class="nav-section">
+                <div class="nav-section-title">Equipes</div>
+                <div class="nav-item" data-view="board-comercial"><svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>Comercial<div class="team-indicator" style="background: var(--team-comercial)"></div></div>
+                <div class="nav-item" data-view="board-criacao"><svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>Criação<div class="team-indicator" style="background: var(--team-criacao)"></div></div>
+                <div class="nav-item" data-view="board-executivo"><svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Executivo<div class="team-indicator" style="background: var(--team-executivo)"></div></div>
+                <div class="nav-item" data-view="board-obras"><svg class="nav-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>Obras<div class="team-indicator" style="background: var(--team-obras)"></div></div>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-section-title">Ações Rápidas</div>
+                <button class="action-btn" onclick="alert('Relatório de Obra')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Relatório de Obra</button>
+                <button class="action-btn" onclick="alert('Solicitação de Materiais')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>Solicitação Materiais</button>
+                <button class="action-btn" onclick="alert('Pedido de Compras')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>Pedido de Compras</button>
+                <button class="action-btn" onclick="alert('Nova Aquisição')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Nova Aquisição</button>
+            </div>
+            <div class="user-section"><div class="user-card"><div class="user-avatar">MK</div><div class="user-info"><div class="user-name">Midori K.</div><div class="user-role">BIM Manager</div></div></div></div>
+        </aside>
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left"><h2 class="page-title">Dashboard</h2><div class="breadcrumb">Segunda, 27 Janeiro</div></div>
+                <div class="header-right">
+                    <div class="search-box"><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg><input type="text" placeholder="Buscar prédios, clientes..."></div>
+                    <button class="icon-btn"><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg><span class="notification-dot"></span></button>
+                </div>
+            </header>
+            <div class="view-tabs">
+                <div class="view-tab active" data-tab="dashboard">Visão Geral</div>
+                <div class="view-tab" data-tab="pipeline">Pipeline</div>
+                <div class="view-tab" data-tab="agenda">Agenda</div>
+                <div class="view-tab" data-tab="board-comercial">Comercial</div>
+                <div class="view-tab" data-tab="board-criacao">Criação</div>
+                <div class="view-tab" data-tab="board-executivo">Executivo</div>
+                <div class="view-tab" data-tab="board-obras">Obras</div>
+                <div class="view-tab" data-tab="teams">Métricas</div>
+            </div>
+            <div class="content-area">
+                <!-- Dashboard View -->
+                <div class="view-container active" id="view-dashboard">
+                    <div class="stats-row">
+                        <div class="stat-card"><div class="stat-header"><div class="stat-icon aprovacao"><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div></div><div class="stat-value">5</div><div class="stat-label">Aguardando Aprovação</div></div>
+                        <div class="stat-card"><div class="stat-header"><div class="stat-icon assinados"><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div class="stat-trend up">↑ 3</div></div><div class="stat-value">8</div><div class="stat-label">Projetos Assinados (mês)</div></div>
+                        <div class="stat-card"><div class="stat-header"><div class="stat-icon obras"><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div></div><div class="stat-value">24</div><div class="stat-label">Obras Ativas</div></div>
+                        <div class="stat-card"><div class="stat-header"><div class="stat-icon finalizadas"><svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></div><div class="stat-trend up">↑ 8%</div></div><div class="stat-value">7</div><div class="stat-label">Finalizadas (mês)</div></div>
+                    </div>
+                    <div class="dashboard-layout">
+                        <div class="dashboard-main">
+                            <!-- My Tasks - Filtros por Obra/Cliente -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title"><svg class="card-title-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>Minhas Tarefas</div>
+                                    <div class="card-header-actions">
+                                        <select class="filter-select"><option>Todas as Obras</option><option>Faria Lima Corporate</option><option>Brooklin Office</option><option>JK Tower</option><option>Paulista Tower</option></select>
+                                        <select class="filter-select"><option>Todos os Clientes</option><option>XYZ Corporation</option><option>LogiTech</option><option>BankCorp</option><option>Startup Inc</option></select>
+                                        <button class="btn btn-primary btn-sm" onclick="openModal('task-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Nova</button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="task-sections">
+                                        <div class="task-section">
+                                            <div class="task-section-header"><div class="task-section-dot atrasadas"></div><div class="task-section-title">Atrasadas</div><div class="task-section-count">2</div></div>
+                                            <div class="task-list">
+                                                <div class="task-item"><div class="task-checkbox"></div><div class="task-content"><div class="task-title">Finalizar template Revit</div><div class="task-meta"><div class="task-project"><div class="task-project-dot" style="background: var(--team-executivo)"></div>Interno - BIM</div><div class="task-due overdue">2 dias atrás</div></div></div><span class="task-team-badge executivo">Exec</span></div>
+                                                <div class="task-item"><div class="task-checkbox"></div><div class="task-content"><div class="task-title">Revisão biblioteca de famílias</div><div class="task-meta"><div class="task-project"><div class="task-project-dot" style="background: var(--team-executivo)"></div>Interno - BIM</div><div class="task-due overdue">1 dia atrás</div></div></div><span class="task-team-badge executivo">Exec</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="task-section">
+                                            <div class="task-section-header"><div class="task-section-dot hoje"></div><div class="task-section-title">Hoje</div><div class="task-section-count">3</div></div>
+                                            <div class="task-list">
+                                                <div class="task-item"><div class="task-checkbox"></div><div class="task-content"><div class="task-title">Reunião kick-off - Faria Lima Corporate</div><div class="task-meta"><div class="task-project"><div class="task-project-dot" style="background: var(--team-criacao)"></div>Faria Lima - XYZ Corp</div><div class="task-due">14:00</div></div></div><span class="task-team-badge criacao">Criação</span></div>
+                                                <div class="task-item"><div class="task-checkbox"></div><div class="task-content"><div class="task-title">Validar 3D com diretoria</div><div class="task-meta"><div class="task-project"><div class="task-project-dot" style="background: var(--team-criacao)"></div>Paulista Tower - Startup Inc</div><div class="task-due">17:00</div></div></div><span class="task-team-badge criacao">Criação</span></div>
+                                                <div class="task-item"><div class="task-checkbox"></div><div class="task-content"><div class="task-title">Atualizar cronograma Brooklin</div><div class="task-meta"><div class="task-project"><div class="task-project-dot" style="background: var(--team-obras)"></div>Brooklin Office - LogiTech</div><div class="task-due">18:00</div></div></div><span class="task-team-badge obras">Obras</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="task-section">
+                                            <div class="task-section-header"><div class="task-section-dot proximas"></div><div class="task-section-title">Próximas</div><div class="task-section-count">3</div></div>
+                                            <div class="task-list">
+                                                <div class="task-item"><div class="task-checkbox"></div><div class="task-content"><div class="task-title">Treinamento Revit - equipe executivo</div><div class="task-meta"><div class="task-project"><div class="task-project-dot" style="background: var(--brand-dark)"></div>Interno - BIM</div><div class="task-due">Amanhã, 10:00</div></div></div><span class="task-team-badge executivo">Exec</span></div>
+                                                <div class="task-item"><div class="task-checkbox"></div><div class="task-content"><div class="task-title">Preparar relatório mensal BIM</div><div class="task-meta"><div class="task-project"><div class="task-project-dot" style="background: var(--brand-dark)"></div>Interno</div><div class="task-due">Sex, 31 Jan</div></div></div><span class="task-team-badge executivo">Exec</span></div>
+                                                <div class="task-item"><div class="task-checkbox"></div><div class="task-content"><div class="task-title">Conferir pranchas JK Tower</div><div class="task-meta"><div class="task-project"><div class="task-project-dot" style="background: var(--team-executivo)"></div>JK Tower - BankCorp</div><div class="task-due">Qua, 29 Jan</div></div></div><span class="task-team-badge executivo">Exec</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Activity Feed by Team -->
+                            <div class="card">
+                                <div class="card-header"><div class="card-title"><svg class="card-title-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Atividade Recente</div></div>
+                                <div class="card-body">
+                                    <div class="activity-tabs">
+                                        <span class="activity-tab active" data-team="all">Todas</span>
+                                        <span class="activity-tab" data-team="comercial">Comercial</span>
+                                        <span class="activity-tab" data-team="criacao">Criação</span>
+                                        <span class="activity-tab" data-team="executivo">Executivo</span>
+                                        <span class="activity-tab" data-team="obras">Obras</span>
+                                    </div>
+                                    <div class="activity-list">
+                                        <div class="activity-item" data-team="criacao"><div class="activity-avatar" style="background: var(--team-criacao); color: white;">RF</div><div class="activity-content"><div class="activity-text"><strong>Ricardo F.</strong> finalizou 3D <span class="activity-project">Berrini Tower</span></div><div class="activity-time">há 15 min • Criação</div></div></div>
+                                        <div class="activity-item" data-team="executivo"><div class="activity-avatar" style="background: var(--team-executivo); color: white;">AC</div><div class="activity-content"><div class="activity-text"><strong>Ana C.</strong> entregou prancha <span class="activity-project">JK Tower - Elétrica</span></div><div class="activity-time">há 1h • Executivo</div></div></div>
+                                        <div class="activity-item" data-team="comercial"><div class="activity-avatar" style="background: var(--team-comercial); color: white;">PS</div><div class="activity-content"><div class="activity-text"><strong>Paula S.</strong> criou match <span class="activity-project">Itaim Business + DataCorp</span></div><div class="activity-time">há 2h • Comercial</div></div></div>
+                                        <div class="activity-item" data-team="obras"><div class="activity-avatar" style="background: var(--team-obras); color: white;">ML</div><div class="activity-content"><div class="activity-text"><strong>Marcos L.</strong> atualizou progresso <span class="activity-project">Brooklin Office - 48%</span></div><div class="activity-time">há 3h • Obras</div></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dashboard-sidebar">
+                            <!-- Quick Actions -->
+                            <div class="card">
+                                <div class="card-header"><div class="card-title"><svg class="card-title-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Ações Rápidas</div></div>
+                                <div class="card-body">
+                                    <div class="quick-actions-grid">
+                                        <div class="quick-action-card" onclick="alert('Relatório de Obra')"><div class="quick-action-icon relatorio"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div class="quick-action-title">Relatório de Obra</div><div class="quick-action-desc">Cronogramas, despesas, saldos</div></div>
+                                        <div class="quick-action-card" onclick="alert('Solicitação de Materiais')"><div class="quick-action-icon solicitacao"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg></div><div class="quick-action-title">Solicit. Materiais</div><div class="quick-action-desc">Pré-cotação para obra</div></div>
+                                        <div class="quick-action-card" onclick="alert('Pedido de Compras')"><div class="quick-action-icon pedido"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div><div class="quick-action-title">Pedido Compras</div><div class="quick-action-desc">Formulário completo</div></div>
+                                        <div class="quick-action-card" onclick="alert('Nova Aquisição')"><div class="quick-action-icon aquisicao"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div><div class="quick-action-title">Nova Aquisição</div><div class="quick-action-desc">Materiais do estoque</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Hours -->
+                            <div class="card">
+                                <div class="card-header"><div class="card-title"><svg class="card-title-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Horas (semana)</div></div>
+                                <div class="card-body">
+                                    <div class="hours-summary"><div class="hours-total"><div class="hours-value">32:15</div><div class="hours-label">de 44h</div></div><div class="hours-chart-container"><canvas id="hoursDonut"></canvas></div></div>
+                                    <div class="hours-proportion-bar"><div class="hours-proportion-segment" style="width: 35%; background: var(--team-criacao);"></div><div class="hours-proportion-segment" style="width: 25%; background: var(--team-executivo);"></div><div class="hours-proportion-segment" style="width: 20%; background: var(--accent-primary);"></div><div class="hours-proportion-segment" style="width: 12%; background: var(--team-comercial);"></div><div class="hours-proportion-segment" style="width: 8%; background: var(--text-muted);"></div></div>
+                                    <div class="hours-breakdown">
+                                        <div class="hours-task"><div class="hours-task-color" style="background: var(--team-criacao)"></div><div class="hours-task-info"><span class="hours-task-name">Desenvolvimento 3D</span><span class="hours-task-time">11:20</span></div></div>
+                                        <div class="hours-task"><div class="hours-task-color" style="background: var(--team-executivo)"></div><div class="hours-task-info"><span class="hours-task-name">Templates BIM</span><span class="hours-task-time">8:05</span></div></div>
+                                        <div class="hours-task"><div class="hours-task-color" style="background: var(--accent-primary)"></div><div class="hours-task-info"><span class="hours-task-name">Reuniões</span><span class="hours-task-time">6:30</span></div></div>
+                                        <div class="hours-task"><div class="hours-task-color" style="background: var(--team-comercial)"></div><div class="hours-task-info"><span class="hours-task-name">Treinamentos</span><span class="hours-task-time">3:50</span></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Pipeline View - SEM Compras -->
+                <div class="view-container" id="view-pipeline">
+                    <div class="pipeline-header">
+                        <div class="pipeline-legend"><div class="legend-item"><div class="legend-dot" style="background: var(--team-comercial)"></div><span>Quente</span></div><div class="legend-item"><div class="legend-dot" style="background: var(--border-light)"></div><span>Normal</span></div></div>
+                        <div class="pipeline-filters"><select class="filter-select"><option>Todas as Obras</option><option>Brooklin Office</option><option>JK Tower</option></select><select class="filter-select"><option>Todos os Clientes</option><option>XYZ Corporation</option><option>TechStart</option></select></div>
+                    </div>
+                    <div class="pipeline-container">
+                        <div class="pipeline-column"><div class="pipeline-column-header"><div class="pipeline-column-indicator comercial"></div><div class="pipeline-column-title">Comercial</div><div class="pipeline-column-count">2</div></div><div class="pipeline-column-body"><div class="hot-only-notice">⭐ Apenas quentes</div><div class="pipeline-card hot"><div class="pipeline-card-header"><div class="pipeline-card-building">Faria Lima Corporate</div><div class="pipeline-card-urgent">⭐</div></div><div class="pipeline-card-client">XYZ Corporation</div><div class="pipeline-card-phase">Layout aprovado</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar">PS</div><div class="pipeline-card-name">Paula S.</div></div><span class="status-badge hot">Quente</span></div></div><div class="pipeline-card hot"><div class="pipeline-card-header"><div class="pipeline-card-building">Itaim Business</div><div class="pipeline-card-urgent">⭐</div></div><div class="pipeline-card-client">DataCorp</div><div class="pipeline-card-phase">Match realizado</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar">CA</div><div class="pipeline-card-name">Carlos A.</div></div><span class="status-badge hot">Quente</span></div></div></div></div>
+                        <div class="pipeline-column"><div class="pipeline-column-header"><div class="pipeline-column-indicator criacao"></div><div class="pipeline-column-title">Criação</div><div class="pipeline-column-count">2</div></div><div class="pipeline-column-body"><div class="hot-only-notice">⭐ Apenas quentes</div><div class="pipeline-card hot"><div class="pipeline-card-header"><div class="pipeline-card-building">Paulista Tower</div><div class="pipeline-card-urgent">⭐</div></div><div class="pipeline-card-client">Startup Inc</div><div class="pipeline-card-phase">3D em produção - 80%</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-criacao);color:white">RF</div><div class="pipeline-card-name">Ricardo F.</div></div><div class="pipeline-card-date">30 Jan</div></div></div><div class="pipeline-card hot"><div class="pipeline-card-header"><div class="pipeline-card-building">Berrini Tower</div><div class="pipeline-card-urgent">⭐</div></div><div class="pipeline-card-client">TechStart Ltda</div><div class="pipeline-card-phase">Aguardando aprovação</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar">LM</div><div class="pipeline-card-name">Luana M.</div></div><span class="status-badge aguardando">Aprovação</span></div></div></div></div>
+                        <div class="pipeline-column"><div class="pipeline-column-header"><div class="pipeline-column-indicator executivo"></div><div class="pipeline-column-title">Executivo</div><div class="pipeline-column-count">4</div></div><div class="pipeline-column-body"><div class="pipeline-card"><div class="pipeline-card-header"><div class="pipeline-card-building">JK Tower</div></div><div class="pipeline-card-client">BankCorp</div><div class="pipeline-card-phase">Plantas técnicas - 80%</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-executivo);color:white">AC</div><div class="pipeline-card-name">Ana C.</div></div><div class="pipeline-card-date">1 Fev</div></div></div><div class="pipeline-card"><div class="pipeline-card-header"><div class="pipeline-card-building">Pinheiros Office</div></div><div class="pipeline-card-client">MediaGroup</div><div class="pipeline-card-phase">Revisão solicitada</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-executivo);color:white">FG</div><div class="pipeline-card-name">Felipe G.</div></div><span class="status-badge revisao">Revisão</span></div></div><div class="pipeline-card"><div class="pipeline-card-header"><div class="pipeline-card-building">Morumbi Center</div></div><div class="pipeline-card-client">RetailCorp</div><div class="pipeline-card-phase">Elétrica + Iluminação</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-executivo);color:white">AC</div><div class="pipeline-card-name">Ana C.</div></div><div class="pipeline-card-date">10 Fev</div></div></div><div class="pipeline-card hot"><div class="pipeline-card-header"><div class="pipeline-card-building">Vila Olímpia Center</div><div class="pipeline-card-urgent">⭐</div></div><div class="pipeline-card-client">Fintech SA</div><div class="pipeline-card-phase">Anexo de contrato</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-criacao);color:white">LM</div><div class="pipeline-card-name">Luana M.</div></div><div class="pipeline-card-date">31 Jan</div></div></div></div></div>
+                        <div class="pipeline-column"><div class="pipeline-column-header"><div class="pipeline-column-indicator obras"></div><div class="pipeline-column-title">Obras</div><div class="pipeline-column-count">4</div></div><div class="pipeline-column-body"><div class="pipeline-card"><div class="pipeline-card-header"><div class="pipeline-card-building">Brooklin Office</div></div><div class="pipeline-card-client">LogiTech</div><div class="pipeline-card-phase">Em execução - 45%</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-obras);color:white">ML</div><div class="pipeline-card-name">Marcos L.</div></div><div class="pipeline-card-date">28 Fev</div></div></div><div class="pipeline-card"><div class="pipeline-card-header"><div class="pipeline-card-building">Chácara Santo Antônio</div></div><div class="pipeline-card-client">HealthCorp</div><div class="pipeline-card-phase">Em execução - 72%</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-obras);color:white">ML</div><div class="pipeline-card-name">Marcos L.</div></div><div class="pipeline-card-date">15 Fev</div></div></div><div class="pipeline-card"><div class="pipeline-card-header"><div class="pipeline-card-building">Jardins Corporate</div></div><div class="pipeline-card-client">LawFirm Assoc.</div><div class="pipeline-card-phase">Aguardando prancha</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-obras);color:white">RO</div><div class="pipeline-card-name">Roberto O.</div></div><span class="status-badge aguardando">Aguardando</span></div></div><div class="pipeline-card"><div class="pipeline-card-header"><div class="pipeline-card-building">Itaim Tech</div></div><div class="pipeline-card-client">SoftwareCo</div><div class="pipeline-card-phase">Em execução - 88%</div><div class="pipeline-card-footer"><div class="pipeline-card-assignee"><div class="pipeline-card-avatar" style="background:var(--team-obras);color:white">ML</div><div class="pipeline-card-name">Marcos L.</div></div><div class="pipeline-card-date">5 Fev</div></div></div></div></div>
+                    </div>
+                </div>
+                <!-- Agenda View -->
+                <div class="view-container" id="view-agenda">
+                    <div class="agenda-layout">
+                        <div class="calendar-container">
+                            <div class="calendar-header">
+                                <div class="calendar-title">Janeiro 2026</div>
+                                <div class="calendar-nav">
+                                    <button class="calendar-nav-btn">◀</button>
+                                    <button class="calendar-nav-btn">▶</button>
+                                </div>
+                            </div>
+                            <div class="calendar-grid">
+                                <div class="calendar-weekdays"><div class="calendar-weekday">Dom</div><div class="calendar-weekday">Seg</div><div class="calendar-weekday">Ter</div><div class="calendar-weekday">Qua</div><div class="calendar-weekday">Qui</div><div class="calendar-weekday">Sex</div><div class="calendar-weekday">Sáb</div></div>
+                                <div class="calendar-days">
+                                    <div class="calendar-day other-month">29</div><div class="calendar-day other-month">30</div><div class="calendar-day other-month">31</div><div class="calendar-day">1</div><div class="calendar-day">2</div><div class="calendar-day">3</div><div class="calendar-day">4</div>
+                                    <div class="calendar-day">5</div><div class="calendar-day has-event">6</div><div class="calendar-day">7</div><div class="calendar-day has-event">8</div><div class="calendar-day">9</div><div class="calendar-day has-event">10</div><div class="calendar-day">11</div>
+                                    <div class="calendar-day">12</div><div class="calendar-day has-event">13</div><div class="calendar-day">14</div><div class="calendar-day has-event">15</div><div class="calendar-day">16</div><div class="calendar-day">17</div><div class="calendar-day">18</div>
+                                    <div class="calendar-day">19</div><div class="calendar-day has-event">20</div><div class="calendar-day">21</div><div class="calendar-day has-event">22</div><div class="calendar-day">23</div><div class="calendar-day">24</div><div class="calendar-day">25</div>
+                                    <div class="calendar-day">26</div><div class="calendar-day today has-event">27</div><div class="calendar-day has-event">28</div><div class="calendar-day has-event">29</div><div class="calendar-day has-event">30</div><div class="calendar-day">31</div><div class="calendar-day other-month">1</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><div class="card-title"><svg class="card-title-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Próximos Compromissos</div><button class="btn btn-primary btn-sm" onclick="openModal('appointment-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Novo</button></div>
+                            <div class="card-body">
+                                <div class="agenda-list">
+                                    <div class="agenda-day-group">
+                                        <div class="agenda-day-header">Hoje - Segunda, 27 Janeiro</div>
+                                        <div class="agenda-item reuniao"><div class="agenda-time"><div class="agenda-hour">10:30</div><div class="agenda-period">AM</div></div><div class="agenda-content"><div class="agenda-title">Apresentação TechStart</div><div class="agenda-meta"><span>📍 Sala Reunião 2</span><span class="agenda-type reuniao">Reunião</span></div><div class="agenda-participants"><div class="agenda-avatar" style="background: var(--team-comercial); color: white;">PS</div><div class="agenda-avatar" style="background: var(--team-criacao); color: white;">RF</div><div class="agenda-avatar">+2</div></div></div></div>
+                                        <div class="agenda-item visita"><div class="agenda-time"><div class="agenda-hour">14:00</div><div class="agenda-period">PM</div></div><div class="agenda-content"><div class="agenda-title">Visita Paulista Square</div><div class="agenda-meta"><span>📍 Av. Paulista, 1000</span><span class="agenda-type visita">Visita</span></div><div class="agenda-participants"><div class="agenda-avatar" style="background: var(--team-comercial); color: white;">CA</div><div class="agenda-avatar">CL</div></div></div></div>
+                                        <div class="agenda-item call"><div class="agenda-time"><div class="agenda-hour">16:00</div><div class="agenda-period">PM</div></div><div class="agenda-content"><div class="agenda-title">Call fornecedor iluminação</div><div class="agenda-meta"><span>📹 Google Meet</span><span class="agenda-type call">Call</span></div><div class="agenda-participants"><div class="agenda-avatar" style="background: var(--team-compras); color: white;">JO</div></div></div></div>
+                                    </div>
+                                    <div class="agenda-day-group">
+                                        <div class="agenda-day-header">Terça, 28 Janeiro</div>
+                                        <div class="agenda-item reuniao"><div class="agenda-time"><div class="agenda-hour">09:00</div><div class="agenda-period">AM</div></div><div class="agenda-content"><div class="agenda-title">Kick-off Faria Lima</div><div class="agenda-meta"><span>📍 Escritório</span><span class="agenda-type reuniao">Reunião</span></div><div class="agenda-participants"><div class="agenda-avatar" style="background: var(--team-criacao); color: white;">RF</div><div class="agenda-avatar" style="background: var(--team-executivo); color: white;">AC</div></div></div></div>
+                                        <div class="agenda-item visita"><div class="agenda-time"><div class="agenda-hour">15:00</div><div class="agenda-period">PM</div></div><div class="agenda-content"><div class="agenda-title">Levantamento JK Tower</div><div class="agenda-meta"><span>📍 JK Tower, 12º andar</span><span class="agenda-type visita">Visita</span></div><div class="agenda-participants"><div class="agenda-avatar" style="background: var(--team-comercial); color: white;">PS</div></div></div></div>
+                                    </div>
+                                    <div class="agenda-day-group">
+                                        <div class="agenda-day-header">Quarta, 29 Janeiro</div>
+                                        <div class="agenda-item call"><div class="agenda-time"><div class="agenda-hour">11:00</div><div class="agenda-period">AM</div></div><div class="agenda-content"><div class="agenda-title">Review semanal com diretoria</div><div class="agenda-meta"><span>📹 Teams</span><span class="agenda-type call">Call</span></div><div class="agenda-participants"><div class="agenda-avatar" style="background: var(--brand-dark); color: white;">MK</div><div class="agenda-avatar">+5</div></div></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Board Comercial - REFORMULADO -->
+                <div class="view-container" id="view-board-comercial">
+                    <div class="team-board-header">
+                        <div class="team-board-title"><h2>Comercial</h2><span class="team-badge comercial">COMERCIAL</span></div>
+                        <div style="display:flex;gap:10px;align-items:center;">
+                            <a href="#" class="link-btn" onclick="alert('Base de Dados de Edifícios/Clientes')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7c-2 0-3 1-3 3zm0 5h16"/></svg>Base de Dados</a>
+                            <div class="team-board-filters"><button class="filter-btn active">Todos</button><button class="filter-btn">Projetos</button><button class="filter-btn">Adequações</button></div>
+                        </div>
+                    </div>
+                    <div class="comercial-layout">
+                        <div class="comercial-sidebar">
+                            <!-- Edifícios Disponíveis -->
+                            <div class="card">
+                                <div class="card-header"><div class="card-title"><svg class="card-title-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>Disponíveis p/ Layout</div></div>
+                                <div class="card-body" style="max-height:300px;overflow-y:auto;">
+                                    <div class="edificio-card">
+                                        <div class="edificio-header"><div class="edificio-name">Faria Lima Tower</div><span class="status-badge novo">Novo</span></div>
+                                        <div class="edificio-conjunto">Conj. 121 - 12º andar</div>
+                                        <div class="edificio-info"><span class="edificio-tag area">185m²</span><span class="edificio-tag area">3 salas</span></div>
+                                        <div class="edificio-footer"><span class="edificio-motivo">Compra recente</span><button class="btn btn-sm btn-primary" onclick="alert('Criar Match')">+ Match</button></div>
+                                    </div>
+                                    <div class="edificio-card" style="margin-top:8px;">
+                                        <div class="edificio-header"><div class="edificio-name">Paulista Square</div><span class="status-badge aviso">Aviso 90d</span></div>
+                                        <div class="edificio-conjunto">Conj. 82 - 8º andar</div>
+                                        <div class="edificio-info"><span class="edificio-tag area">220m²</span><span class="edificio-tag area">Open plan</span></div>
+                                        <div class="edificio-footer"><span class="edificio-motivo">Locatário saindo Mar/26</span><button class="btn btn-sm btn-primary">+ Match</button></div>
+                                    </div>
+                                    <div class="edificio-card" style="margin-top:8px;">
+                                        <div class="edificio-header"><div class="edificio-name">JK Business</div><span class="status-badge upgrade">Upgrade</span></div>
+                                        <div class="edificio-conjunto">Conj. 45 - 4º andar</div>
+                                        <div class="edificio-info"><span class="edificio-tag area">150m²</span><span class="edificio-tag area">4 salas</span></div>
+                                        <div class="edificio-footer"><span class="edificio-motivo">Cliente mudando p/ maior</span><button class="btn btn-sm btn-primary">+ Match</button></div>
+                                    </div>
+                                    <div class="edificio-card" style="margin-top:8px;">
+                                        <div class="edificio-header"><div class="edificio-name">Brooklin Center</div><span class="status-badge aguardando">Fim Contrato</span></div>
+                                        <div class="edificio-conjunto">Conj. 33 - 3º andar</div>
+                                        <div class="edificio-info"><span class="edificio-tag area">95m²</span><span class="edificio-tag area">2 salas</span></div>
+                                        <div class="edificio-footer"><span class="edificio-motivo">Contrato termina Abr/26</span><button class="btn btn-sm btn-primary">+ Match</button></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Aquisições Pendentes -->
+                            <div class="card">
+                                <div class="card-header"><div class="card-title"><svg class="card-title-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Aquisições Pendentes</div></div>
+                                <div class="card-body">
+                                    <div class="aquisicao-card">
+                                        <div class="aquisicao-header"><div class="aquisicao-name">Berrini Corporate</div><span class="status-badge aguardando">Em negociação</span></div>
+                                        <div class="aquisicao-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:60%;background:var(--team-comercial)"></div></div><div class="progress-label"><span>Proposta enviada</span><span>60%</span></div></div>
+                                        <div style="font-size:9px;color:var(--text-muted)">⚠️ Aguardando contrato para agendar levantamento</div>
+                                    </div>
+                                    <div class="aquisicao-card">
+                                        <div class="aquisicao-header"><div class="aquisicao-name">Vila Madalena Hub</div><span class="status-badge entregue">Contrato OK</span></div>
+                                        <div class="aquisicao-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:100%;background:var(--team-executivo)"></div></div><div class="progress-label"><span>Assinado</span><span>100%</span></div></div>
+                                        <div style="font-size:9px;color:var(--team-executivo)">✓ Pronto para agendar levantamento</div>
+                                    </div>
+                                    <div class="aquisicao-card">
+                                        <div class="aquisicao-header"><div class="aquisicao-name">Pinheiros Office</div><span class="status-badge revisao">Análise jurídica</span></div>
+                                        <div class="aquisicao-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:40%;background:var(--team-criacao)"></div></div><div class="progress-label"><span>Due diligence</span><span>40%</span></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Tarefas Avulsas -->
+                            <div class="card">
+                                <div class="card-header"><div class="card-title"><svg class="card-title-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Tarefas Avulsas</div><button class="btn btn-sm" onclick="alert('Nova tarefa avulsa')">+</button></div>
+                                <div class="card-body">
+                                    <div class="tarefa-avulsa"><div class="tarefa-avulsa-checkbox"></div><div class="tarefa-avulsa-content"><div class="tarefa-avulsa-title">Preparar apresentação diretoria</div><div class="tarefa-avulsa-meta">Pessoal • Hoje 18h</div></div></div>
+                                    <div class="tarefa-avulsa"><div class="tarefa-avulsa-checkbox"></div><div class="tarefa-avulsa-content"><div class="tarefa-avulsa-title">Pesquisa mercado zona norte</div><div class="tarefa-avulsa-meta">Marketing • Sex</div></div></div>
+                                    <div class="tarefa-avulsa"><div class="tarefa-avulsa-checkbox"></div><div class="tarefa-avulsa-content"><div class="tarefa-avulsa-title">Atualizar CRM clientes</div><div class="tarefa-avulsa-meta">Administrativo • Esta semana</div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="comercial-main">
+                            <!-- Kanban Comercial -->
+                            <div class="team-board-container" style="flex:1;">
+                                <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-comercial)">1</span>Layout</div><span class="board-column-count">3</span></div><div class="board-column-body"><div class="board-card hot"><div class="board-card-building">⭐ Itaim Business</div><div class="board-card-client">DataCorp • Projeto novo</div><div class="board-card-meta"><span class="board-card-date">Início 26 Jan</span><span class="status-badge hot">Prioridade</span></div></div><div class="board-card"><div class="board-card-building">Paulista Square</div><div class="board-card-client">Consulting Group • Projeto</div><div class="board-card-meta"><span class="board-card-date">Início 24 Jan</span></div></div><div class="board-card"><div class="board-card-building">Chácara Corporate</div><div class="board-card-client">HealthTech • Adequação L+3D+E</div><div class="board-card-meta"><span class="board-card-date">Início 23 Jan</span><span class="status-badge revisao">Adequação</span></div></div></div></div>
+                                <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-comercial)">2</span>Aguard. Aprovação</div><span class="board-column-count">2</span></div><div class="board-column-body"><div class="board-card hot"><div class="board-card-building">⭐ Berrini Tower</div><div class="board-card-client">TechStart Ltda</div><div class="board-card-meta"><span class="board-card-date">Enviado 25 Jan</span><span class="status-badge aguardando">Cliente</span></div></div><div class="board-card"><div class="board-card-building">Jardins Tower</div><div class="board-card-client">LawFirm • Adequação L+E</div><div class="board-card-meta"><span class="board-card-date">Enviado 22 Jan</span><span class="status-badge revisao">Adequação</span></div></div></div></div>
+                                <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--status-urgent)">↺</span>Revisão</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">JK Square</div><div class="board-card-client">MediaGroup</div><div class="board-card-meta"><span class="board-card-date" style="color:var(--status-urgent)">Reprovado 26 Jan</span><span>Ajustar metragem</span></div></div></div></div>
+                                <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-executivo)">3</span>Layout Aprovado</div><span class="board-column-count">2</span></div><div class="board-column-body"><div class="board-card hot"><div class="board-card-building">⭐ Faria Lima Corporate</div><div class="board-card-client">XYZ Corporation</div><div class="board-card-meta"><span class="board-card-date">Aprovado 27 Jan</span><span class="board-card-matchs">→ Criação</span></div></div><div class="board-card hot"><div class="board-card-building">⭐ Paulista Tower</div><div class="board-card-client">Startup Inc</div><div class="board-card-meta"><span class="board-card-date">Aprovado 22 Jan</span><span class="board-card-matchs">→ Criação</span></div></div></div></div>
+                                <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-executivo)">4</span>Contrato Assinado</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Vila Olímpia Center</div><div class="board-card-client">Fintech SA</div><div class="board-card-meta"><span class="board-card-date">Assinado 25 Jan</span><span class="status-badge entregue">✓</span></div></div></div></div>
+                                <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-criacao)">5</span>Levantamento</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Morumbi Center</div><div class="board-card-client">RetailCorp</div><div class="board-card-meta"><span class="board-card-date">Agendado 30 Jan</span><span class="board-card-matchs">Empresa XYZ</span></div></div></div></div>
+                                <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--accent-primary)">6</span>Atualiz. Base</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Brooklin Office</div><div class="board-card-client">LogiTech</div><div class="board-card-meta"><span class="board-card-date">Base recebida 20 Jan</span></div><div class="board-card-actions"><button class="btn btn-sm" style="font-size:9px">Rev. Layout</button><button class="btn btn-sm" style="font-size:9px">Rev. 3D</button><button class="btn btn-sm" style="font-size:9px">Rev. Exec</button></div></div></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Board Criação -->
+                <div class="view-container" id="view-board-criacao">
+                    <div class="team-board-header"><div class="team-board-title"><h2>Criação</h2><span class="team-badge criacao">CRIAÇÃO</span></div><div class="team-board-filters"><button class="filter-btn active">Todos</button><button class="filter-btn">Urgentes</button><button class="filter-btn">Meus</button></div></div>
+                    <div class="team-board-container">
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-criacao)">1</span>Fila</div><span class="board-column-count">2</span></div><div class="board-column-body"><div class="board-card hot"><div class="board-card-building">⭐ Faria Lima Corporate</div><div class="board-card-client">XYZ Corporation</div><div class="board-card-meta"><span class="board-card-date">Recebido 27 Jan</span><span class="status-badge hot">Prioridade</span></div></div><div class="board-card"><div class="board-card-building">Chácara Corporate</div><div class="board-card-client">HealthTech</div><div class="board-card-meta"><span class="board-card-date">Recebido 25 Jan</span></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-criacao)">2</span>3D em Produção</div><span class="board-column-count">3</span></div><div class="board-column-body"><div class="board-card hot"><div class="board-card-building">⭐ Paulista Tower</div><div class="board-card-client">Startup Inc</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:80%;background:var(--team-criacao)"></div></div><div class="progress-label"><span>Ricardo F.</span><span>80%</span></div></div></div><div class="board-card"><div class="board-card-building">Vila Olímpia Center</div><div class="board-card-client">Fintech SA</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:95%;background:var(--team-criacao)"></div></div><div class="progress-label"><span>Luana M.</span><span>95%</span></div></div></div><div class="board-card"><div class="board-card-building">Jardins Tower</div><div class="board-card-client">LawFirm Assoc.</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:40%;background:var(--team-criacao)"></div></div><div class="progress-label"><span>Ricardo F.</span><span>40%</span></div></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-criacao)">3</span>Aguard. Aprovação</div><span class="board-column-count">2</span></div><div class="board-column-body"><div class="board-card hot"><div class="board-card-building">⭐ Berrini Tower</div><div class="board-card-client">TechStart Ltda</div><div class="board-card-meta"><span class="board-card-date">Enviado 26 Jan</span><span class="status-badge aguardando">Cliente</span></div></div><div class="board-card"><div class="board-card-building">Pinheiros Office</div><div class="board-card-client">MediaGroup</div><div class="board-card-meta"><span class="board-card-date">Enviado 24 Jan</span><span class="status-badge aguardando">Cliente</span></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-executivo)">4</span>Anexo Contrato</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card hot"><div class="board-card-building">⭐ Vila Olímpia Center</div><div class="board-card-client">Fintech SA</div><div class="board-card-meta"><span class="board-card-date">3D aprovado</span><span class="board-card-matchs">→ Assinatura</span></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--status-review)">↺</span>Revisão 3D</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">JK Square</div><div class="board-card-client">MediaGroup</div><div class="board-card-meta"><span class="board-card-date" style="color:var(--status-urgent)">Revisão 26 Jan</span><span class="board-card-matchs">Ricardo F.</span></div></div></div></div>
+                    </div>
+                </div>
+                <!-- Board Executivo -->
+                <div class="view-container" id="view-board-executivo">
+                    <div class="team-board-header"><div class="team-board-title"><h2>Executivo</h2><span class="team-badge executivo">EXECUTIVO</span></div><div class="team-board-filters"><button class="filter-btn active">Todos</button><button class="filter-btn">Urgentes</button><button class="filter-btn">Meus</button></div></div>
+                    <div class="team-board-container">
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-executivo)">1</span>Aguard. Kick-off</div><span class="board-column-count">2</span></div><div class="board-column-body"><div class="board-card hot"><div class="board-card-building">⭐ Faria Lima Corporate</div><div class="board-card-client">XYZ Corporation</div><div class="board-card-meta"><span class="board-card-date">Kick-off 28 Jan 14:00</span><span class="status-badge hot">Hoje</span></div></div><div class="board-card"><div class="board-card-building">Vila Olímpia Center</div><div class="board-card-client">Fintech SA</div><div class="board-card-meta"><span class="board-card-date">Aguardando contrato</span></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-executivo)">2</span>Plantas Técnicas</div><span class="board-column-count">3</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">JK Tower</div><div class="board-card-client">BankCorp</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:80%;background:var(--team-executivo)"></div></div><div class="progress-label"><span>Ana C.</span><span>80%</span></div></div></div><div class="board-card"><div class="board-card-building">Morumbi Center</div><div class="board-card-client">RetailCorp</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:45%;background:var(--team-executivo)"></div></div><div class="progress-label"><span>Ana C.</span><span>45%</span></div></div></div><div class="board-card"><div class="board-card-building">Pinheiros Office</div><div class="board-card-client">MediaGroup</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:60%;background:var(--team-executivo)"></div></div><div class="progress-label"><span>Felipe G.</span><span>60%</span></div></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-executivo)">3</span>Revisão Cliente</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Brooklin Office</div><div class="board-card-client">LogiTech</div><div class="board-card-meta"><span class="board-card-date" style="color:var(--status-urgent)">Revisão solicitada</span><span class="board-card-matchs">Felipe G.</span></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-executivo)">4</span>Pranchas Entregues</div><span class="board-column-count">2</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Chácara Santo Antônio</div><div class="board-card-client">HealthCorp</div><div class="board-card-meta"><span class="board-card-date">Entregue 25 Jan</span><span class="status-badge entregue">→ Obras</span></div></div><div class="board-card"><div class="board-card-building">Itaim Tech</div><div class="board-card-client">SoftwareCo</div><div class="board-card-meta"><span class="board-card-date">Entregue 20 Jan</span><span class="status-badge entregue">→ Obras</span></div></div></div></div>
+                    </div>
+                </div>
+                <!-- Board Obras -->
+                <div class="view-container" id="view-board-obras">
+                    <div class="team-board-header"><div class="team-board-title"><h2>Obras</h2><span class="team-badge obras">OBRAS</span></div><div class="team-board-filters"><button class="filter-btn active">Todos</button><button class="filter-btn">Atrasados</button><button class="filter-btn">Finalizando</button></div></div>
+                    <div class="team-board-container">
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-obras)">1</span>Aguard. Prancha</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Jardins Corporate</div><div class="board-card-client">LawFirm Assoc.</div><div class="board-card-meta"><span class="board-card-date">Aguardando Executivo</span><span class="status-badge aguardando">Pendente</span></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-obras)">2</span>Em Execução</div><span class="board-column-count">3</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Brooklin Office</div><div class="board-card-client">LogiTech</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:45%;background:var(--team-obras)"></div></div><div class="progress-label"><span>Marcos L. • 28 Fev</span><span>45%</span></div></div></div><div class="board-card"><div class="board-card-building">Chácara Santo Antônio</div><div class="board-card-client">HealthCorp</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:72%;background:var(--team-obras)"></div></div><div class="progress-label"><span>Marcos L. • 15 Fev</span><span>72%</span></div></div></div><div class="board-card"><div class="board-card-building">Itaim Tech</div><div class="board-card-client">SoftwareCo</div><div class="board-card-progress"><div class="progress-bar"><div class="progress-bar-fill" style="width:88%;background:var(--team-executivo)"></div></div><div class="progress-label"><span>Marcos L. • 5 Fev</span><span>88%</span></div></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-obras)">3</span>Instalações</div><span class="board-column-count">1</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Itaim Tech</div><div class="board-card-client">SoftwareCo</div><div class="board-card-meta"><span class="board-card-date">Mobiliário 3 Fev</span><span class="board-card-matchs">Roberto O.</span></div></div></div></div>
+                        <div class="board-column"><div class="board-column-header"><div class="board-column-title"><span class="phase-number" style="background:var(--team-executivo)">✓</span>Finalizadas (Jan)</div><span class="board-column-count">2</span></div><div class="board-column-body"><div class="board-card"><div class="board-card-building">Tech Park</div><div class="board-card-client">Empresa ABC</div><div class="board-card-meta"><span class="board-card-date">15 Jan</span><span class="status-badge entregue">Concluído</span></div></div><div class="board-card"><div class="board-card-building">Berrini Plaza</div><div class="board-card-client">ConsultCorp</div><div class="board-card-meta"><span class="board-card-date">10 Jan</span><span class="status-badge entregue">Concluído</span></div></div></div></div>
+                    </div>
+                </div>
+                <!-- Teams Metrics -->
+                <div class="view-container" id="view-teams">
+                    <div class="teams-grid">
+                        <div class="team-card"><div class="team-card-header"><div class="team-card-icon comercial"><svg style="width:18px;height:18px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div class="team-card-info"><h3>Comercial</h3><p>3 membros</p></div></div><div class="team-card-body"><div class="team-chart-container"><canvas id="chartComercial"></canvas></div><div class="team-metrics"><div class="team-metric"><div class="team-metric-value positive">67%</div><div class="team-metric-label">Conversão</div></div><div class="team-metric"><div class="team-metric-value">12</div><div class="team-metric-label">Prospecções</div></div><div class="team-metric"><div class="team-metric-value warning">5</div><div class="team-metric-label">Quentes</div></div><div class="team-metric"><div class="team-metric-value">8</div><div class="team-metric-label">Matchs/Mês</div></div></div></div></div>
+                        <div class="team-card"><div class="team-card-header"><div class="team-card-icon criacao"><svg style="width:18px;height:18px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg></div><div class="team-card-info"><h3>Criação</h3><p>5 membros</p></div></div><div class="team-card-body"><div class="team-chart-container"><canvas id="chartCriacao"></canvas></div><div class="team-metrics"><div class="team-metric"><div class="team-metric-value positive">78%</div><div class="team-metric-label">Assinados</div></div><div class="team-metric"><div class="team-metric-value">5</div><div class="team-metric-label">3D Ativos</div></div><div class="team-metric"><div class="team-metric-value warning">2</div><div class="team-metric-label">Aguard.</div></div><div class="team-metric"><div class="team-metric-value">14</div><div class="team-metric-label">Dias Médio</div></div></div></div></div>
+                        <div class="team-card"><div class="team-card-header"><div class="team-card-icon executivo"><svg style="width:18px;height:18px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div class="team-card-info"><h3>Executivo</h3><p>6 membros</p></div></div><div class="team-card-body"><div class="team-chart-container"><canvas id="chartExecutivo"></canvas></div><div class="team-metrics"><div class="team-metric"><div class="team-metric-value warning">18%</div><div class="team-metric-label">Revisões</div></div><div class="team-metric"><div class="team-metric-value">8</div><div class="team-metric-label">Ativos</div></div><div class="team-metric"><div class="team-metric-value positive">45%</div><div class="team-metric-label">BIM</div></div><div class="team-metric"><div class="team-metric-value">24</div><div class="team-metric-label">Pranchas</div></div></div></div></div>
+                        <div class="team-card"><div class="team-card-header"><div class="team-card-icon obras"><svg style="width:18px;height:18px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div><div class="team-card-info"><h3>Obras</h3><p>4 membros</p></div></div><div class="team-card-body"><div class="team-chart-container"><canvas id="chartObras"></canvas></div><div class="team-metrics"><div class="team-metric"><div class="team-metric-value positive">75%</div><div class="team-metric-label">No Prazo</div></div><div class="team-metric"><div class="team-metric-value">4</div><div class="team-metric-label">Execução</div></div><div class="team-metric"><div class="team-metric-value positive">2</div><div class="team-metric-label">Finalizadas</div></div><div class="team-metric"><div class="team-metric-value warning">1</div><div class="team-metric-label">Aguard.</div></div></div></div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- Task Modal -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal">
+            <div class="modal-header"><div class="modal-title">Nova Tarefa</div><div class="modal-close" onclick="closeModal('task-modal')">✕</div></div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Título</label><input type="text" class="form-input" placeholder="Ex: Revisar prancha"></div>
+                <div class="form-row"><div class="form-group"><label class="form-label">Obra</label><select class="form-input"><option>Selecione...</option><option>Faria Lima Corporate</option><option>Brooklin Office</option><option>JK Tower</option></select></div><div class="form-group"><label class="form-label">Cliente</label><select class="form-input"><option>Selecione...</option><option>XYZ Corporation</option><option>LogiTech</option><option>BankCorp</option></select></div></div>
+                <div class="form-row"><div class="form-group"><label class="form-label">Data</label><input type="date" class="form-input"></div><div class="form-group"><label class="form-label">Hora</label><input type="time" class="form-input"></div></div>
+                <div class="form-group"><label class="form-label">Equipe</label><select class="form-input"><option>Selecione...</option><option>Comercial</option><option>Criação</option><option>Executivo</option><option>Obras</option></select></div>
+                <div class="form-group"><label class="form-label">Descrição</label><textarea class="form-input" rows="2" placeholder="Detalhes..."></textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn" onclick="closeModal('task-modal')">Cancelar</button><button class="btn btn-primary" onclick="closeModal('task-modal')">Criar</button></div>
+        </div>
+    </div>
+    <!-- Appointment Modal -->
+    <div class="modal-overlay" id="appointment-modal">
+        <div class="modal">
+            <div class="modal-header"><div class="modal-title">Novo Compromisso</div><div class="modal-close" onclick="closeModal('appointment-modal')">✕</div></div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Título</label><input type="text" class="form-input" placeholder="Ex: Reunião com cliente"></div>
+                <div class="form-group"><label class="form-label">Tipo</label><select class="form-input"><option>Reunião</option><option>Visita</option><option>Call</option><option>Apresentação</option></select></div>
+                <div class="form-row"><div class="form-group"><label class="form-label">Data</label><input type="date" class="form-input"></div><div class="form-group"><label class="form-label">Hora</label><input type="time" class="form-input"></div></div>
+                <div class="form-group"><label class="form-label">Local / Link</label><input type="text" class="form-input" placeholder="Sala ou link Meet/Zoom"></div>
+                <div class="form-group"><label class="form-label">Participantes</label><input type="text" class="form-input" placeholder="Nomes ou emails"></div>
+            </div>
+            <div class="modal-footer"><button class="btn" onclick="closeModal('appointment-modal')">Cancelar</button><button class="btn btn-primary" onclick="closeModal('appointment-modal')">Criar</button></div>
+        </div>
+    </div>
+    <script>
+        const navItems = document.querySelectorAll('.nav-item[data-view]');
+        const viewTabs = document.querySelectorAll('.view-tab');
+        const pageTitle = document.querySelector('.page-title');
+        const viewTitles = { 'dashboard': 'Dashboard', 'pipeline': 'Pipeline', 'agenda': 'Agenda', 'teams': 'Métricas', 'board-comercial': 'Comercial', 'board-criacao': 'Criação', 'board-executivo': 'Executivo', 'board-obras': 'Obras' };
+        function switchView(view) {
+            document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+            navItems.forEach(item => item.classList.remove('active'));
+            viewTabs.forEach(tab => tab.classList.remove('active'));
+            const viewElement = document.getElementById('view-' + view);
+            if (viewElement) { viewElement.classList.add('active'); pageTitle.textContent = viewTitles[view] || view; }
+            document.querySelector('.nav-item[data-view="' + view + '"]')?.classList.add('active');
+            document.querySelector('.view-tab[data-tab="' + view + '"]')?.classList.add('active');
+            if (view === 'teams') setTimeout(initTeamCharts, 100);
+        }
+        navItems.forEach(item => item.addEventListener('click', () => switchView(item.getAttribute('data-view'))));
+        viewTabs.forEach(tab => tab.addEventListener('click', () => switchView(tab.getAttribute('data-tab'))));
+        document.querySelectorAll('.filter-btn, .filter-chip').forEach(btn => {
+            btn.addEventListener('click', function() { this.parentElement.querySelectorAll('.filter-btn, .filter-chip').forEach(b => b.classList.remove('active')); this.classList.add('active'); });
+        });
+        document.querySelectorAll('.activity-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.activity-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                const team = this.getAttribute('data-team');
+                document.querySelectorAll('.activity-item').forEach(item => { item.style.display = (team === 'all' || item.getAttribute('data-team') === team) ? 'flex' : 'none'; });
+            });
+        });
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        document.querySelectorAll('.modal-overlay').forEach(o => { o.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); }); });
+        const hoursCtx = document.getElementById('hoursDonut');
+        if (hoursCtx) { new Chart(hoursCtx, { type: 'doughnut', data: { datasets: [{ data: [32.25, 11.75], backgroundColor: ['#141C26', '#E5E7EB'], borderWidth: 0 }] }, options: { cutout: '75%', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } }); }
+        function initTeamCharts() {
+            const c1 = document.getElementById('chartComercial'); if (c1 && !c1.chart) { c1.chart = new Chart(c1, { type: 'bar', data: { labels: ['Prosp.', 'Match', 'Layout', 'Aprov.', 'Assin.'], datasets: [{ data: [12, 8, 5, 3, 2], backgroundColor: '#F59E0B' }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { grid: { display: false } } } } }); }
+            const c2 = document.getElementById('chartCriacao'); if (c2 && !c2.chart) { c2.chart = new Chart(c2, { type: 'line', data: { labels: ['Out', 'Nov', 'Dez', 'Jan'], datasets: [{ data: [4, 6, 5, 7], borderColor: '#8B5CF6', backgroundColor: 'rgba(139,92,246,0.1)', fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { display: false } } } }); }
+            const c3 = document.getElementById('chartExecutivo'); if (c3 && !c3.chart) { c3.chart = new Chart(c3, { type: 'doughnut', data: { labels: ['OK', 'Revisão', 'Pend.'], datasets: [{ data: [18, 4, 2], backgroundColor: ['#10B981', '#F59E0B', '#E5E7EB'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 6, font: { size: 10 } } } } } }); }
+            const c4 = document.getElementById('chartObras'); if (c4 && !c4.chart) { c4.chart = new Chart(c4, { type: 'bar', data: { labels: ['Brooklin', 'Chácara', 'Itaim', 'Jardins'], datasets: [{ data: [45, 72, 88, 0], backgroundColor: '#EF4444' }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { max: 100, display: false }, y: { grid: { display: false } } } } }); }
+        }
+    </script>
+</body>
+</html>
