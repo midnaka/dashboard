@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caderno de Especificações</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff; --fg:#141414; --muted:#6e6e6e; --line:#dcdcdc; --line-strong:#141414;
+  --calc:#f5f5f5; --hover:#fafafa; --warn:#b3261e; --focus:#141414; --btn-bg:#141414; --btn-fg:#ffffff;
+  --font:'Montserrat',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121212; --fg:#ececec; --muted:#9a9a9a; --line:#333333; --line-strong:#ececec;
+  --calc:#1b1b1b; --hover:#171717; --warn:#ff8a80; --focus:#ececec; --btn-bg:#ececec; --btn-fg:#121212; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121212; --fg:#ececec; --muted:#9a9a9a; --line:#333333; --line-strong:#ececec;
+  --calc:#1b1b1b; --hover:#171717; --warn:#ff8a80; --focus:#ececec; --btn-bg:#ececec; --btn-fg:#121212; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:12px;line-height:1.45;padding-inline:16px;padding-block:16px 48px}
+[hidden]{display:none!important}
+header.top{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line-strong)}
+h1{font-size:16px;font-weight:700;letter-spacing:.02em;margin:0;text-transform:uppercase;text-wrap:balance}
+.ctx{margin:4px 0 0;color:var(--muted);font-size:11px}
+.back{background:none;border:0;padding:0;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.03em}
+.back:hover{color:var(--fg)}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#status{font-size:11px;color:var(--muted);min-width:70px;text-align:right}
+#who{font-size:11px;color:var(--muted)}
+button{font-family:var(--font);font-size:11px;font-weight:600;letter-spacing:.03em;cursor:pointer}
+.btn{background:var(--btn-bg);color:var(--btn-fg);border:1px solid var(--btn-bg);padding:8px 14px;border-radius:2px}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line-strong)}
+.btn.small{padding:5px 9px}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn:focus-visible,.tab:focus-visible,.back:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.btn[disabled]{opacity:.4;cursor:default}
+nav#tabs{display:flex;gap:2px;overflow-x:auto;padding-block:10px 0;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 10px;white-space:nowrap;flex:none}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--line-strong)}
+.tab.sep{margin-left:10px}
+.intro{margin:18px 0 12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.intro h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.intro p{margin:2px 0 0;color:var(--muted);max-width:75ch}
+.wrap{overflow:auto;max-height:calc(100vh - 230px);min-height:200px;border-bottom:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+th{position:sticky;top:0;z-index:2;background:var(--bg);text-align:left;font-weight:700;font-size:10.5px;padding:8px 6px;border-bottom:1px solid var(--line-strong);vertical-align:bottom}
+td{padding:0;border-bottom:1px solid var(--line);background:var(--bg);vertical-align:top}
+tr:hover td{background:var(--hover)}
+td.calc{background:var(--calc);padding:7px 6px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.alert{background:var(--calc);padding:7px 6px;color:var(--warn);font-weight:600;white-space:nowrap}
+td input,td select,td textarea{width:100%;border:0;background:transparent;color:var(--fg);font:inherit;padding:7px 6px;border-radius:0;display:block}
+td textarea{resize:none;overflow:hidden;min-height:30px}
+td input[type=number]{text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+td input[type=number]::-webkit-outer-spin-button,td input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+td select{appearance:none;-webkit-appearance:none;cursor:pointer}
+td.del{width:34px;text-align:center}
+.x{background:none;border:0;color:var(--muted);padding:6px 8px;font-size:13px}
+.x:hover{color:var(--warn)}
+.x.armed{color:var(--warn);font-size:10px;font-weight:700}
+.empty{padding:28px 6px;color:var(--muted)}
+.add{margin-top:12px}
+.ex{font-style:italic;color:var(--muted)}
+.card{max-width:760px}
+.fields{display:grid;grid-template-columns:160px 1fr;border-top:1px solid var(--line-strong);margin-top:6px}
+.fields label{padding:9px 6px;border-bottom:1px solid var(--line);font-weight:700;font-size:11px}
+.fields .v{border-bottom:1px solid var(--line)}
+.fields .v input,.fields .v select{width:100%;border:0;background:transparent;color:var(--fg);font:inherit;padding:8px 6px;display:block}
+h3{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:28px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line-strong)}
+.hist th{position:static}
+.hist{width:100%}
+.note-sec{margin-top:22px;max-width:900px}
+.note-sec ol{margin:0;padding:0;list-style:none}
+.note-sec li{display:grid;grid-template-columns:34px 1fr;border-bottom:1px solid var(--line);padding:7px 0}
+.note-sec li span:first-child{font-weight:700;color:var(--muted);font-size:10.5px}
+.note-sec textarea{width:100%;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);padding:8px;min-height:90px}
+.cod{max-width:900px}
+.cod table{width:100%}
+.cod td{padding:7px 6px}
+.cod td:first-child{font-weight:700;width:90px}
+.cod tr.h td{font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:10.5px;border-bottom:1px solid var(--line-strong);padding-top:20px}
+/* lista de cadernos */
+.lista{width:100%;min-width:640px}
+.lista td{padding:9px 6px;vertical-align:middle}
+.lista td.acoes{white-space:nowrap;text-align:right}
+.lista td.acoes .btn{margin-left:6px}
+.lista tr.abrir{cursor:pointer}
+.lista .nome{font-weight:700}
+.busca{border:1px solid var(--line-strong);background:transparent;color:var(--fg);font:inherit;padding:7px 9px;border-radius:2px;min-width:220px}
+.box{max-width:520px;margin:48px auto;text-align:left}
+.box h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.box p{color:var(--muted);margin:0 0 16px}
+.box code{background:var(--calc);padding:1px 4px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin-inline:auto;background:var(--btn-bg);color:var(--btn-fg);padding:10px 14px;border-radius:2px;font-size:11px;z-index:10}
+@media (max-width:600px){.fields{grid-template-columns:110px 1fr}.wrap{max-height:none}}
+@media (prefers-reduced-motion:no-preference){.tab{transition:color .15s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <button class="back" id="btnVoltar" type="button" hidden>← Todos os cadernos</button>
+    <h1 id="titulo">Caderno de Especificações</h1>
+    <p class="ctx" id="ctx">Olimpo · Retrofit e interiores comerciais</p>
+  </div>
+  <div class="actions">
+    <span id="status" aria-live="polite"></span>
+    <button class="btn" id="btnXlsx" type="button" hidden>Baixar Excel</button>
+    <span id="who"></span>
+    <button class="btn ghost" id="btnSair" type="button" hidden>Sair</button>
+  </div>
+</header>
+<nav id="tabs" aria-label="Abas do caderno" role="tablist" hidden></nav>
+<main id="view"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,doc,onSnapshot,setDoc,updateDoc,addDoc,getDocs,writeBatch,serverTimestamp,query,orderBy} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ---------- definição das abas ---------- */
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const C = (label,w)=>({k:slug(label),label,w});
+const ACAB=[C('Descrição',34),C('Ambientes',22),C('Dimensão da peça',14),C('Material e acabamento',24),C('Fabricante',16),C('Modelo / linha',18),C('Cor / referência',18)];
+const TABS=[
+ {s:'REV',t:'Revestimentos de piso e parede',d:'Porcelanato, cerâmica, vinílico, carpete, pedras, MDF e acústico. Rodapé entra aqui, com a família do material. Vidro e persianas ficam na aba ACE.',fam:['POR','CER','VIN','CAR','PED','MDF','ACU'],cols:ACAB},
+ {s:'PIN',t:'Pintura',d:'Paredes, forros e esquadrias pintadas. A numeração continua a da aba REV (única no caderno).',fam:['PIN'],cols:[C('Descrição',32),C('Ambientes',22),C('Superfície',16),C('Tipo de tinta',20),C('Acabamento (fosco, acetinado...)',16),C('Cor',18),C('Código da cor',12),C('Fabricante',16)]},
+ {s:'DIV',t:'Divisórias: drywall e vidro',d:'Paredes de drywall, divisórias de vidro e alvenaria pontual.',cols:[C('Descrição',32),C('Tipo',14),C('Espessura total',12),C('Estrutura',22),C('Placa ou vidro',24),C('Isolamento',16),C('Acabamento',20),C('Fabricante',16)]},
+ {s:'FOR',t:'Forros',d:'Forro modular, gesso acartonado, forro existente a manter e alçapões.',cols:[C('Descrição',32),C('Ambientes',22),C('Tipo',16),C('Dimensão da placa',14),C('Estrutura e acabamento de borda',24),C('Acabamento',18),C('Fabricante',16),C('Modelo / linha',18)]},
+ {s:'PEL',t:'Piso elevado',d:'Placas, pedestais e revestimento do piso elevado.',cols:[C('Descrição',32),C('Ambientes',22),C('Altura acabada',12),C('Dimensão da placa',14),C('Núcleo / material',18),C('Revestimento',22),C('Fabricante',16),C('Modelo / linha',18)]},
+ {s:'HID',t:'Hidráulica, louças e metais',d:'Bacias, cubas, torneiras, metais, acessórios, ralos e aquecedores.',cols:[C('Descrição',34),C('Local',18),C('Dimensão',14),C('Material e acabamento',22),C('Fabricante',16),C('Modelo / código do fabricante',22)]},
+ {s:'ILU',t:'Iluminação',d:'Luminárias, perfis e fitas de LED, lâmpadas e iluminação de emergência.',cols:[C('Descrição',30),C('Instalação (embutir, sobrepor, pendente, trilho, perfil)',16),C('Luminária: fabricante e modelo',24),C('Dimensão',14),C('Acabamento / cor',16),C('Difusor',14),C('Lâmpada ou LED',20),C('Lâmpadas por luminária',10),C('Potência (W)',10),C('Temperatura de cor (K)',11),C('Driver / tensão',14)]},
+ {s:'ELE',t:'Elétrica',d:'Tomadas, interruptores, sensores de presença, caixas de piso e quadros.',cols:[C('Descrição',32),C('Local',18),C('Linha',16),C('Cor / acabamento',16),C('Tensão',10),C('Fabricante',16),C('Modelo / código do fabricante',22)]},
+ {s:'DAD',t:'Dados e voz',d:'Rack, patch panel, cabos, pontos e acessórios.',cols:[C('Descrição',32),C('Local',18),C('Categoria / padrão',14),C('Dimensão',14),C('Cor',12),C('Fabricante',16),C('Modelo / código do fabricante',22)]},
+ {s:'ACE',t:'Acessórios',d:'Vidro e lousa de vidro (VID), persianas (PER) e demais acessórios, como controle de acesso (ACE).',fam:['VID','PER','ACE'],cols:[C('Descrição',32),C('Local',18),C('Dimensão',14),C('Material e acabamento',22),C('Cor',12),C('Tipo de acesso (cartão, biometria, senha)',18),C('Alimentação',12),C('Fabricante',16),C('Modelo / código do fabricante',22)]},
+ {s:'CLI',t:'Climatização',d:'Evaporadoras, condensadoras, controles e acessórios.',cols:[C('Descrição',30),C('Local',18),C('Tipo (hi-wall, cassete, piso-teto, duto)',16),C('Capacidade (BTU/h)',12),C('Tensão e fases',12),C('Tecnologia',12),C('Fabricante',16),C('Modelo',20)]},
+ {s:'PTA',t:'Portas e ferragens',d:'Portas, batentes, guarnições, fechaduras, dobradiças, puxadores e molas.',cols:[C('Descrição',30),C('Local',18),C('Dimensão (L x A)',14),C('Folha / material',20),C('Acabamento',18),C('Ferragens',26),C('Fabricante',16),C('Modelo / linha',18)]},
+ {s:'MAR',t:'Marcenaria e bancadas',d:'Marcenaria sob medida e bancadas em pedra. Acabamento indicado pelo código do acabamento (ex.: MDF_18).',cols:[C('Descrição',32),C('Local',18),C('Dimensão',16),C('Material / código do acabamento',22),C('Ferragens e puxadores',22),C('Detalhe no projeto (prancha)',14)]},
+ {s:'MOB',t:'Mobiliário',d:'Mobiliário solto, cadeiras, mesas, estofados e complementos (inclui espelho).',cols:[C('Descrição',32),C('Local',18),C('Dimensão',16),C('Material e acabamento',22),C('Cor',14),C('Fabricante',16),C('Modelo',20)]}
+];
+const UNID=['m²','ml','m','un','pç','cj'];
+const EQUIPES=['Criação','PE','Executivo','Arquiteto Mãe'];
+const NUMERIC=new Set(['potencia_w','temperatura_de_cor_k','lampadas_por_luminaria','capacidade_btu_h']);
+const SITUACAO=['Em desenvolvimento','Liberado para obra'];
+const FASES=['Estudo Preliminar','Criação','Anteprojeto','Executivo','Obra'];
+const OPCOES={situacao:SITUACAO,fase:FASES};
+const CAPA_FIELDS=[['codigoLC','Código LC'],['edificio','Edifício'],['endereco','Endereço'],['conjunto','Conjunto / andar'],['disciplina','Disciplina'],['fase','Fase'],['data','Data'],['revisao','Revisão'],['situacao','Situação']];
+const NOTAS_PADRAO=[
+ ['Diretrizes gerais',['Conferir em obra medidas e interferências antes de executar. Qualquer divergência com o projeto é comunicada ao arquiteto de campo antes da execução.','Troca de modelo, cor ou fabricante só com aprovação da Arquitetura, mantendo dimensões e acabamento especificados.','O site ou a ficha técnica do fornecedor prevalece sobre qualquer medida ou orientação de instalação deste caderno.','Seguir o regulamento interno do condomínio: horários de obra, ruído e agendamentos (prumadas, drenagem do SPK, furos técnicos).','Proteger detectores, sensores de ar e cabos de comunicação existentes; não retirar o cabeamento dos detectores na demolição.','Garantias de material e instalação seguem o fabricante; a firma executora responde pela execução conforme as recomendações dele.']],
+ ['Divisórias: drywall e vidro',['Prever reforço entre montantes onde a parede recebe equipamento, TV, lousa ou mobiliário suspenso.','Usar placa resistente à umidade (RU, verde) em copas, sanitários e paredes em contato com água.','Conferir as juntas das placas antes de iniciar o emassamento para pintura.','Divisória de vidro: medir no local depois do drywall e do piso prontos; tipo e espessura do vidro conforme projeto.']],
+ ['Revestimentos de piso e parede',['Porcelanato e cerâmica: assentar sobre contrapiso regularizado, plano, limpo, seco e curado.','Seguir o plano de paginação e de corte numerado do projeto; desperdício fora do plano é descontado do empreiteiro.','Junta e rejunte conforme recomendação do fabricante da peça.','Vinílico e carpete: contrapiso nivelado, limpo e seco, respeitando o tempo de cura indicado pelo fabricante.','Aprovar amostras com a Arquitetura antes da compra quando o material não for padrão do escritório.']],
+ ['Pintura',['Cores sempre pelo nome e código do fabricante indicados no caderno.','Preparar a superfície com massa e selador antes da tinta de acabamento.','Fazer amostra no local quando a cor não for padrão do escritório.']],
+ ['Forros',['Forro sempre nivelado pelo piso acabado.','Forro modular: seguir a paginação do projeto, com placas alinhadas e alçapões para acesso às instalações.','Forro de gesso: usar tabicas metálicas nas junções com as paredes e cantoneiras metálicas em cantos retos.','Luminárias e equipamentos pesados não se apoiam na placa: precisam de sustentação própria.']],
+ ['Piso elevado',['Altura acabada conforme projeto, conferida com soleiras e portas.','Nivelar os pedestais antes de assentar as placas; placas de inspeção sobre caixas de tomada e dados.']],
+ ['Hidráulica, louças e metais',['Conferir pontos de água e esgoto antes da instalação, junto com marcenaria e bancadas.','Troca de bases de registro com todos os pontos de água fria tamponados e fechamento da prumada agendado com o condomínio.','Testar vazamento e escoamento antes de fechar paredes e entregar.']],
+ ['Iluminação e elétrica',['Conferir a tabela de cargas contra o disjuntor; o disjuntor do centro de medição deve ser maior ou igual ao do conjunto.','Não são permitidos materiais combustíveis acima do forro.','Testar tomadas, interruptores, sensores de presença e luminárias antes da entrega.']],
+ ['Dados e voz',['Identificar todos os pontos no rack e nas tomadas, conforme a numeração do projeto.','Entregar a certificação dos pontos de dados ao fim da instalação.']],
+ ['Acessórios: vidro, persianas e controle de acesso',['Vidro, lousa de vidro e persianas: medir o vão no local, com paredes e piso prontos, antes de fazer o pedido.','Controle de acesso: conferir a alimentação e os pontos elétrico e de dados antes de instalar leitor, fechadura eletromagnética e botoeira.']],
+ ['Climatização',['Conferir a alimentação (monofásica, trifásica 220V ou 380V) antes da instalação.','Verificar o caimento e a saída do dreno antes de instalar a evaporadora.','Disjuntor individual para cada equipamento no quadro.','Instalação por empresa credenciada pelo fabricante, para manter a garantia.']],
+ ['Portas e ferragens',['Conferir o vão no local antes de pedir a porta.','Ferragens (fechadura, dobradiças, puxador, mola) conforme especificação; troca só com aprovação da Arquitetura.']],
+ ['Marcenaria e mobiliário',['Medir no local antes de produzir, com paredes, piso e pontos elétricos prontos.','Aprovar amostras de acabamento com a Arquitetura.','Conferir a posição dos pontos elétricos e de dados com o projeto de marcenaria.']]
+].map(([t,i])=>({t,itens:i}));
+const CODIGOS=[
+ ['h','Acabamentos (família do template ArchiCAD)'],
+ ['POR','Porcelanato','REV'],['CER','Cerâmica e plaqueta','REV'],['VIN','Vinílico','REV'],['CAR','Carpete','REV'],['PED','Pedras','REV'],['MDF','MDF e laminados','REV'],['ACU','Acústico','REV'],['PIN','Pintura','PIN'],['VID','Vidro e lousa de vidro','ACE'],['PER','Persianas','ACE'],
+ ['r','Regra','Código = família + número (ex.: CER_11). A numeração é corrida e única no caderno inteiro (abas REV, PIN e ACE para VID e PER) e não reinicia por família. Se um número se repetir, a coluna Alerta mostra "Nº repetido".'],
+ ['h','Demais itens (sigla da aba)'],
+ ['DIV','Divisórias: drywall e vidro','DIV'],['FOR','Forros','FOR'],['PEL','Piso elevado','PEL'],['HID','Hidráulica, louças e metais','HID'],['ILU','Iluminação','ILU'],['ELE','Elétrica','ELE'],['DAD','Dados e voz','DAD'],['ACE','Acessórios (controle de acesso e outros, além de VID e PER)','ACE'],['CLI','Climatização','CLI'],['PTA','Portas e ferragens','PTA'],['MAR','Marcenaria e bancadas','MAR'],['MOB','Mobiliário','MOB'],
+ ['r','Regra','Código = sigla + número (ex.: ILU_03), com numeração própria de cada aba. Número 00 = item existente a manter.']
+];
+const SUBTITULO='Olimpo · Retrofit e interiores comerciais';
+
+/* ---------- utilidades ---------- */
+const $ = id => document.getElementById(id);
+const pad2=n=>String(n).padStart(2,'0');
+function setStatus(t){ $('status').textContent=t }
+function toast(t){ const e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>{e.hidden=true},3500) }
+const tabDef = s => TABS.find(t=>t.s===s);
+function el(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){ if(k==='class') e.className=v; else if(k==='text') e.textContent=v; else if(k.startsWith('on')) e[k]=v; else e.setAttribute(k,v) }
+  kids.flat().forEach(c=>{ if(c!=null) e.append(c.nodeType?c:document.createTextNode(c)) });
+  return e;
+}
+function nomeCaderno(capa){ capa=capa||{}; return capa.edificio||capa.codigoLC||'Obra sem nome' }
+function fmtData(ts){ if(!ts||!ts.toDate) return ''; const d=ts.toDate(); return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()) }
+
+/* ---------- configuração e Firebase ---------- */
+const CFG=window.CADERNO_CONFIG||{};
+const DOMINIO=String(CFG.dominio||'').trim().toLowerCase().replace(/^@/,'');
+const configurado=CFG.firebase&&CFG.firebase.apiKey&&CFG.firebase.apiKey!=='COLE_AQUI'&&DOMINIO&&DOMINIO!=='seudominio.com.br';
+let auth=null,db=null;
+if(configurado){ const app=initializeApp(CFG.firebase); auth=getAuth(app); db=getFirestore(app) }
+
+/* ---------- estado ---------- */
+const state={user:null,cid:null,tab:'CAPA',itens:new Map(),capa:{},hist:[],notas:null,editNotas:false,lista:[],busca:''};
+let unsub=[]; // listeners ativos da tela atual
+function pararListeners(){ unsub.forEach(f=>{ try{f()}catch(_){} }); unsub=[] }
+const cadRef = () => doc(db,'cadernos',state.cid);
+const itensCol = () => collection(db,'cadernos',state.cid,'itens');
+
+/* ---------- escrita com espera (uma por documento) ---------- */
+const pend=new Map();
+function queue(ref,key,patch){
+  let p=pend.get(key); if(!p){ p={ref,data:{},timer:null,busy:false}; pend.set(key,p) }
+  Object.assign(p.data,patch); clearTimeout(p.timer); setStatus('Salvando…');
+  p.timer=setTimeout(()=>flush(key),600);
+}
+async function flush(key){
+  const p=pend.get(key); if(!p) return;
+  if(p.busy){ p.timer=setTimeout(()=>flush(key),300); return }
+  p.busy=true; const data=p.data; p.data={};
+  try{ await updateDoc(p.ref,data); marcarAtualizado() }catch(e){ failSave(e) }
+  p.busy=false;
+  if(Object.keys(p.data).length){ flush(key) } else { pend.delete(key); if(!pend.size) setStatus('Salvo') }
+}
+function failSave(e){
+  console.error(e); setStatus('Não salvou');
+  toast(e&&e.code==='permission-denied'?'Sem permissão para salvar. Confira se entrou com o e-mail do escritório.':'Não foi possível salvar. Verifique sua conexão.');
+}
+const dirty=key=>pend.has(key);
+// atualiza a data/autor da última alteração do caderno, no máximo uma vez por minuto
+let ultimoCarimbo=0;
+function marcarAtualizado(force){
+  if(!state.cid) return; const agora=Date.now(); if(!force&&agora-ultimoCarimbo<60000) return; ultimoCarimbo=agora;
+  updateDoc(cadRef(),{atualizadoEm:serverTimestamp(),atualizadoPor:state.user.email}).catch(()=>{});
+}
+
+/* ---------- cálculos ---------- */
+function codeOf(tab,row){
+  if(tab.fam){ return (row.fam&&row.n!==undefined&&row.n!==null&&row.n!=='')?row.fam+'_'+pad2(row.n):'' }
+  return (row.n!==undefined&&row.n!==null&&row.n!=='')?tab.s+'_'+pad2(row.n):'';
+}
+function templateCounts(){
+  const m=new Map();
+  for(const r of state.itens.values()){
+    const tab=tabDef(r.aba); if(!tab||!tab.fam) continue;
+    const isTpl=r.aba==='REV'||r.aba==='PIN'||(r.aba==='ACE'&&(r.fam==='VID'||r.fam==='PER'));
+    if(isTpl&&r.n!==undefined&&r.n!==null&&r.n!=='') m.set(r.n,(m.get(r.n)||0)+1);
+  }
+  return m;
+}
+function aceCounts(){
+  const m=new Map();
+  for(const r of state.itens.values()){ if(r.aba==='ACE'&&r.fam==='ACE'&&r.n!==undefined&&r.n!==null&&r.n!==''){ m.set(r.n,(m.get(r.n)||0)+1) } }
+  return m;
+}
+function alertOf(tab,row,tc,ac){
+  if(!tab.fam||row.n===undefined||row.n===null||row.n==='') return '';
+  if(tab.s==='ACE'&&row.fam==='ACE') return (ac.get(row.n)||0)>1?'Nº repetido':'';
+  return (tc.get(row.n)||0)>1?'Nº repetido':'';
+}
+function rowsOf(aba){
+  return [...state.itens.values()].filter(r=>r.aba===aba).sort((a,b)=>(a.ord||0)-(b.ord||0));
+}
+
+/* ---------- cabeçalho ---------- */
+function drawHeader(){
+  const emCaderno=!!state.cid;
+  $('btnVoltar').hidden=!emCaderno; $('btnXlsx').hidden=!emCaderno; $('tabs').hidden=!emCaderno;
+  $('btnSair').hidden=!state.user; $('who').textContent=state.user?state.user.email:'';
+  if(emCaderno){
+    const c=state.capa; const parts=[SUBTITULO];
+    if(c.codigoLC) parts.unshift('Código LC '+c.codigoLC); if(c.edificio) parts.splice(1,0,c.edificio);
+    $('ctx').textContent=parts.join(' · ');
+    document.title=nomeCaderno(c)+' · Caderno de Especificações';
+  } else { $('ctx').textContent=SUBTITULO; document.title='Caderno de Especificações' }
+}
+
+/* ---------- telas de entrada ---------- */
+function drawSetup(){
+  const v=$('view'); v.textContent='';
+  v.append(el('div',{class:'box'},el('h2',{text:'Falta configurar'}),
+    el('p',{text:'O site ainda não está ligado ao Firebase. Abra o arquivo config.js, cole a configuração do seu projeto Firebase e o domínio de e-mail do escritório. O passo a passo está no arquivo LEIAME.md.'})));
+}
+function drawLogin(msg){
+  const v=$('view'); v.textContent='';
+  const b=el('button',{class:'btn',type:'button',text:'Entrar com Google'});
+  b.onclick=async()=>{
+    const prov=new GoogleAuthProvider(); prov.setCustomParameters({hd:DOMINIO,prompt:'select_account'});
+    try{ await signInWithPopup(auth,prov) }catch(e){ if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){ console.error(e); toast('Não foi possível entrar. '+(e.code||'')) } }
+  };
+  v.append(el('div',{class:'box'},el('h2',{text:'Entrar'}),
+    el('p',{text:msg||('Use sua conta Google do escritório (@'+DOMINIO+').')}),b));
+}
+
+/* ---------- lista de cadernos ---------- */
+function abrirLista(){
+  pararListeners(); state.cid=null; state.itens=new Map(); state.capa={}; state.hist=[]; state.notas=null;
+  drawHeader(); setStatus('Carregando…');
+  const v=$('view'); v.textContent='';
+  const novo=el('button',{class:'btn',type:'button',text:'+ Novo caderno'}); novo.onclick=criarCaderno;
+  const busca=el('input',{class:'busca',type:'search',placeholder:'Buscar por edifício, código LC…','aria-label':'Buscar caderno'});
+  busca.value=state.busca; busca.oninput=()=>{ state.busca=busca.value; drawLinhasLista() };
+  v.append(el('div',{class:'intro'},el('div',{},el('h2',{text:'Cadernos'}),el('p',{text:'Um caderno por obra. Todos da equipe veem e editam ao mesmo tempo; as alterações são salvas sozinhas.'})),
+    el('div',{class:'actions'},busca,novo)));
+  const t=el('table',{class:'lista'});
+  t.append(el('thead',{},el('tr',{},...['Obra','Código LC','Fase','Situação','Última alteração',''].map(h=>el('th',{text:h})))));
+  t.append(el('tbody',{id:'listaBody'}));
+  v.append(el('div',{style:'overflow-x:auto'},t),el('div',{id:'emptyMsg'}));
+  const q=query(collection(db,'cadernos'),orderBy('atualizadoEm','desc'));
+  unsub.push(onSnapshot(q,snap=>{
+    state.lista=snap.docs.map(d=>Object.assign({id:d.id},d.data())); drawLinhasLista(); setStatus('');
+  },e=>{ console.error(e); setStatus('Sem conexão'); toast(e&&e.code==='permission-denied'?'Sem permissão para ver os cadernos.':'Não foi possível carregar os cadernos.') }));
+}
+function drawLinhasLista(){
+  const tb=$('listaBody'); if(!tb) return; tb.textContent='';
+  const q=slug(state.busca);
+  const rows=state.lista.filter(c=>!q||slug([c.capa?.edificio,c.capa?.codigoLC,c.capa?.endereco,c.capa?.conjunto].filter(Boolean).join(' ')).includes(q));
+  rows.forEach(c=>{
+    const capa=c.capa||{};
+    const abrir=()=>{ location.hash='#/c/'+c.id };
+    const dup=el('button',{class:'btn ghost small',type:'button',text:'Duplicar',title:'Criar um caderno novo a partir deste'}); dup.onclick=e=>{ e.stopPropagation(); duplicarCaderno(c) };
+    const del=el('button',{class:'btn ghost small danger',type:'button',text:'Excluir'});
+    del.onclick=e=>{ e.stopPropagation();
+      if(del.dataset.armed){ excluirCaderno(c) } else { del.dataset.armed='1'; del.textContent='Confirmar exclusão?'; setTimeout(()=>{ delete del.dataset.armed; del.textContent='Excluir' },4000) } };
+    const tr=el('tr',{class:'abrir'},
+      el('td',{class:'nome',text:nomeCaderno(capa)}), el('td',{text:capa.codigoLC||''}), el('td',{text:capa.fase||''}), el('td',{text:capa.situacao||''}),
+      el('td',{text:[fmtData(c.atualizadoEm),c.atualizadoPor?('por '+c.atualizadoPor.split('@')[0]):''].filter(Boolean).join(' ')}),
+      el('td',{class:'acoes'},dup,del));
+    tr.onclick=abrir; tb.append(tr);
+  });
+  const msg=$('emptyMsg'); msg.textContent='';
+  if(!rows.length) msg.append(el('p',{class:'empty',text:state.lista.length?'Nenhum caderno encontrado para essa busca.':'Nenhum caderno ainda. Use “+ Novo caderno” para criar o primeiro.'}));
+}
+async function criarCaderno(){
+  try{
+    const ref=await addDoc(collection(db,'cadernos'),{capa:{disciplina:'Arquitetura'},hist:[],notas:null,criadoEm:serverTimestamp(),criadoPor:state.user.email,atualizadoEm:serverTimestamp(),atualizadoPor:state.user.email});
+    state.tab='CAPA'; location.hash='#/c/'+ref.id;
+  }catch(e){ failSave(e) }
+}
+async function duplicarCaderno(c){
+  setStatus('Duplicando…');
+  try{
+    const capa=Object.assign({},c.capa||{}); capa.edificio=(capa.edificio||'Obra sem nome')+' (cópia)';
+    const ref=await addDoc(collection(db,'cadernos'),{capa,hist:[],notas:c.notas||null,criadoEm:serverTimestamp(),criadoPor:state.user.email,atualizadoEm:serverTimestamp(),atualizadoPor:state.user.email});
+    const itens=await getDocs(collection(db,'cadernos',c.id,'itens'));
+    let batch=writeBatch(db),n=0;
+    for(const d of itens.docs){ batch.set(doc(db,'cadernos',ref.id,'itens',d.id),d.data()); if(++n%400===0){ await batch.commit(); batch=writeBatch(db) } }
+    await batch.commit(); setStatus(''); toast('Caderno duplicado.');
+  }catch(e){ failSave(e) }
+}
+async function excluirCaderno(c){
+  setStatus('Excluindo…');
+  try{
+    const itens=await getDocs(collection(db,'cadernos',c.id,'itens'));
+    let batch=writeBatch(db),n=0;
+    for(const d of itens.docs){ batch.delete(d.ref); if(++n%400===0){ await batch.commit(); batch=writeBatch(db) } }
+    batch.delete(doc(db,'cadernos',c.id)); await batch.commit(); setStatus(''); toast('Caderno excluído.');
+  }catch(e){ failSave(e) }
+}
+
+/* ---------- caderno aberto ---------- */
+function abrirCaderno(cid){
+  pararListeners(); state.cid=cid; state.itens=new Map(); state.capa={}; state.hist=[]; state.notas=null; state.editNotas=false; ultimoCarimbo=0;
+  try{ const t=sessionStorage.getItem('cadTab'); if(t&&(['CAPA','NOTAS','CODIGOS'].includes(t)||tabDef(t))) state.tab=t }catch(_){}
+  drawHeader(); drawTabs(); drawView(); setStatus('Carregando…');
+  unsub.push(onSnapshot(cadRef(),snap=>{
+    if(!snap.exists()){ if(state.cid===cid){ toast('Este caderno não existe mais.'); location.hash='#/' } return }
+    const x=snap.data()||{};
+    if(!dirty('capa')){ state.capa=Object.assign({},x.capa||{}); drawHeader(); if(state.tab==='CAPA'&&!document.activeElement.closest?.('.fields')) drawView() }
+    if(!dirty('hist')){ state.hist=x.hist||[]; if(state.tab==='CAPA'&&!document.activeElement.closest?.('.hist')) drawView() }
+    if(!dirty('notas')){ state.notas=x.notas||null; if(state.tab==='NOTAS'&&!state.editNotas) drawView() }
+  },e=>{ console.error(e); setStatus('Sem conexão'); toast('Perdi a conexão com os dados. Recarregue a página.') }));
+  unsub.push(onSnapshot(itensCol(),snap=>{
+    const next=new Map(); snap.docs.forEach(d=>{ const x=d.data(); if(x) next.set(d.id,Object.assign({id:d.id},x)) });
+    state.itens=next; syncRows(); if(!pend.size) setStatus('Salvo');
+  },e=>{ console.error(e); setStatus('Sem conexão') }));
+}
+
+/* ---------- abas ---------- */
+function drawTabs(){
+  const nav=$('tabs'); nav.textContent='';
+  const names=[['CAPA','Capa'],['NOTAS','Notas'],['CODIGOS','Códigos'],...TABS.map(t=>[t.s,t.s])];
+  names.forEach(([k,l],i)=>{
+    const b=el('button',{type:'button',class:'tab'+(i===3?' sep':''),role:'tab',text:l,title:(tabDef(k)||{}).t||l});
+    b.setAttribute('aria-selected',String(state.tab===k));
+    b.onclick=()=>{ state.tab=k; state.editNotas=false; drawTabs(); drawView(); try{ sessionStorage.setItem('cadTab',k) }catch(_){} };
+    nav.appendChild(b);
+  });
+}
+
+/* ---------- visão: capa ---------- */
+function drawCapa(v){
+  v.append(el('div',{class:'intro'},el('div',{},el('h2',{text:'Dados da obra'}),el('p',{text:'Este caderno guarda só o quantitativo contado. O cálculo do quantitativo de compra fica em outra planilha.'}))));
+  const card=el('div',{class:'card'}); const f=el('div',{class:'fields'});
+  CAPA_FIELDS.forEach(([k,l])=>{
+    const id='capa-'+k;
+    f.append(el('label',{for:id,text:l}));
+    let inp;
+    if(OPCOES[k]){ inp=el('select',{id}); inp.append(el('option',{value:'',text:''}),...OPCOES[k].map(s=>el('option',{value:s,text:s}))) }
+    else inp=el('input',{id,type:k==='data'?'date':'text',autocomplete:'off'});
+    inp.value=state.capa[k]||'';
+    inp.oninput=inp.onchange=()=>{ state.capa[k]=inp.value; queue(cadRef(),'capa',{['capa.'+k]:inp.value}); drawHeader() };
+    f.append(el('div',{class:'v'},inp));
+  });
+  card.append(f);
+  card.append(el('h3',{text:'Histórico de revisões'}));
+  const tbl=el('table',{class:'hist'}); const thead=el('thead',{},el('tr',{},...['Revisão','Data','O que mudou','Feito por'].map(h=>el('th',{text:h}))));
+  const tb=el('tbody');
+  for(let i=0;i<12;i++){
+    const r=state.hist[i]||{}; const tr=el('tr');
+    [['rev','text'],['data','date'],['mudou','text'],['por','text']].forEach(([k,t])=>{
+      const inp=el('input',{type:t,'aria-label':k+' '+(i+1)}); inp.value=r[k]||'';
+      inp.oninput=inp.onchange=()=>{ const arr=state.hist.slice(); while(arr.length<12) arr.push({}); arr[i]=Object.assign({},arr[i],{[k]:inp.value}); state.hist=arr; queue(cadRef(),'hist',{hist:arr}) };
+      tr.append(el('td',{},inp));
+    });
+    tb.append(tr);
+  }
+  tbl.append(thead,tb); card.append(tbl); v.append(card);
+}
+
+/* ---------- visão: notas ---------- */
+function notasAtuais(){ return state.notas||NOTAS_PADRAO }
+function drawNotas(v){
+  const intro=el('div',{class:'intro'},el('div',{},el('h2',{text:'Notas de especificação'}),el('p',{text:'Diretrizes de execução para as obras do Olimpo. Valem para todos os itens deste caderno. São um rascunho: revise antes de usar.'})));
+  const b=el('button',{class:'btn ghost',type:'button',text:state.editNotas?'Concluir edição':'Editar notas'}); b.onclick=()=>{ state.editNotas=!state.editNotas; drawView() }; intro.append(b);
+  v.append(intro);
+  notasAtuais().forEach((sec,si)=>{
+    const box=el('section',{class:'note-sec'}); box.append(el('h3',{text:sec.t}));
+    if(state.editNotas){
+      const ta=el('textarea',{'aria-label':'Notas de '+sec.t}); ta.value=sec.itens.join('\n');
+      ta.oninput=()=>{ const next=notasAtuais().map(s=>({t:s.t,itens:s.itens.slice()})); next[si].itens=ta.value.split('\n').map(x=>x.trim()).filter(Boolean); state.notas=next; queue(cadRef(),'notas',{notas:next}) };
+      box.append(ta,el('p',{class:'ctx',text:'Uma nota por linha.'}));
+    } else {
+      const ol=el('ol'); sec.itens.forEach((t,i)=>ol.append(el('li',{},el('span',{text:pad2(i+1)}),el('span',{text:t})))); box.append(ol);
+    }
+    v.append(box);
+  });
+}
+
+/* ---------- visão: códigos ---------- */
+function drawCodigos(v){
+  v.append(el('div',{class:'intro'},el('div',{},el('h2',{text:'Codificação'}),el('p',{text:'Acabamentos usam a família do template ArchiCAD. Os demais itens usam a sigla da aba.'}))));
+  const t=el('table'),tb=el('tbody');
+  CODIGOS.forEach(r=>{
+    if(r[0]==='h'){ tb.append(el('tr',{class:'h'},el('td',{colspan:'3',text:r[1]}))) }
+    else if(r[0]==='r'){ tb.append(el('tr',{},el('td',{text:'Regra'}),el('td',{colspan:'2',text:r[2]}))) }
+    else tb.append(el('tr',{},el('td',{text:r[0]}),el('td',{text:r[1]}),el('td',{text:'Aba '+r[2]})));
+  });
+  t.append(tb); v.append(el('div',{class:'cod'},t));
+}
+
+/* ---------- visão: disciplina ---------- */
+let rowEls=new Map(); let curTab=null;
+function colDefs(tab){
+  const out=[];
+  if(tab.fam){ out.push({k:'fam',label:'Família',w:9,kind:'sel',opts:tab.fam},{k:'n',label:'Nº',w:4,kind:'num',int:true},{k:'_code',label:'Código',w:9,kind:'calc'}) }
+  else out.push({k:'n',label:'Nº',w:4,kind:'num',int:true},{k:'_code',label:'Código',w:9,kind:'calc'});
+  tab.cols.forEach(c=>out.push({k:c.k,label:c.label,w:c.w,kind:NUMERIC.has(c.k)?'numf':(c.k==='descricao'?'area':'txt')}));
+  out.push({k:'qtd',label:'Qtd contada',w:10,kind:'numf'},{k:'un',label:'Unid.',w:7,kind:'sel',opts:UNID},{k:'eq',label:'Equipe responsável pelo quantitativo',w:16,kind:'sel',opts:EQUIPES},{k:'obs',label:'Observações',w:28,kind:'txt'},{k:'link',label:'Link (foto ou ficha)',w:26,kind:'txt'});
+  if(tab.fam) out.push({k:'_alert',label:'Alerta',w:13,kind:'alert'});
+  return out;
+}
+function drawTab(v,tab){
+  curTab=tab; rowEls=new Map();
+  v.append(el('div',{class:'intro'},el('div',{},el('h2',{text:tab.s+' · '+tab.t}),el('p',{text:tab.d}))));
+  const cols=colDefs(tab);
+  const wrap=el('div',{class:'wrap'}); const table=el('table'); const thead=el('thead'); const hr=el('tr');
+  let tw=34; cols.forEach(c=>{ const th=el('th',{text:c.label}); const px=Math.round(c.w*10); th.style.width=px+'px'; tw+=px; hr.append(th) });
+  const dth=el('th',{text:''}); dth.style.width='34px'; hr.append(dth); table.style.tableLayout='fixed'; table.style.width=tw+'px'; thead.append(hr); table.append(thead);
+  table.append(el('tbody',{id:'tbody'})); wrap.append(table); v.append(wrap);
+  v.append(el('div',{id:'emptyMsg'}));
+  const add=el('button',{class:'btn ghost add',type:'button',text:'+ Nova linha'}); add.onclick=()=>addRow(tab); v.append(add);
+  syncRows();
+}
+function makeRow(tab,cols,r){
+  const tr=el('tr',{'data-id':r.id});
+  const cells={};
+  cols.forEach(c=>{
+    const td=el('td');
+    if(c.kind==='calc'){ td.className='calc'; cells[c.k]=td }
+    else if(c.kind==='alert'){ td.className='alert'; cells[c.k]=td }
+    else {
+      let inp;
+      if(c.kind==='sel'){ inp=el('select',{'aria-label':c.label}); inp.append(el('option',{value:'',text:''}),...c.opts.map(o=>el('option',{value:o,text:o}))) }
+      else if(c.kind==='num'||c.kind==='numf'){ inp=el('input',{type:'number',inputmode:'decimal',step:c.int?'1':'any',min:'0','aria-label':c.label}) }
+      else if(c.kind==='area'){ inp=el('textarea',{rows:'1','aria-label':c.label}) }
+      else inp=el('input',{type:'text','aria-label':c.label,autocomplete:'off'});
+      const commit=()=>{
+        let val=inp.value;
+        if(c.kind==='num'||c.kind==='numf'){ val=val===''?null:Number(val) }
+        const cur=state.itens.get(r.id); if(!cur) return; cur[c.k]=val;
+        queue(doc(itensCol(),r.id),'i:'+r.id,{[c.k]:val}); refreshCalc();
+      };
+      inp.oninput=()=>{ if(c.kind==='area') autosize(inp); commit() };
+      inp.onchange=commit;
+      td.append(inp); cells[c.k]=inp;
+    }
+    tr.append(td);
+  });
+  const del=el('td',{class:'del'});
+  const x=el('button',{class:'x',type:'button',title:'Excluir linha','aria-label':'Excluir linha',text:'×'});
+  x.onclick=()=>{ if(x.classList.contains('armed')){ const p=pend.get('i:'+r.id); if(p){ clearTimeout(p.timer); pend.delete('i:'+r.id) } const b=writeBatch(db); b.delete(doc(itensCol(),r.id)); b.commit().then(()=>marcarAtualizado(true)).catch(failSave) } else { x.classList.add('armed'); x.textContent='Excluir?'; setTimeout(()=>{ x.classList.remove('armed'); x.textContent='×' },3000) } };
+  del.append(x); tr.append(del);
+  return {tr,cells,cols};
+}
+function autosize(t){ t.style.height='auto'; t.style.height=Math.max(30,t.scrollHeight)+'px' }
+function fillRow(entry,r){
+  entry.cols.forEach(c=>{
+    const inp=entry.cells[c.k]; if(!inp||c.kind==='calc'||c.kind==='alert') return;
+    if(document.activeElement===inp||dirty('i:'+r.id)) return;
+    const val=r[c.k]; const s=(val===null||val===undefined)?'':String(val);
+    if(inp.value!==s) inp.value=s;
+    if(c.kind==='area') autosize(inp);
+  });
+  const ex=(r.obs||'').toLowerCase().startsWith('exemplo'); entry.tr.classList.toggle('ex',ex);
+}
+function refreshCalc(){
+  if(!curTab) return; const tc=templateCounts(),ac=aceCounts();
+  for(const [id,entry] of rowEls){ const r=state.itens.get(id); if(!r) continue;
+    if(entry.cells._code) entry.cells._code.textContent=codeOf(curTab,r);
+    if(entry.cells._alert) entry.cells._alert.textContent=alertOf(curTab,r,tc,ac);
+  }
+}
+function syncRows(){
+  if(!curTab||state.tab!==curTab.s) return;
+  const tb=$('tbody'); if(!tb) return; const cols=colDefs(curTab); const rows=rowsOf(curTab.s);
+  const seen=new Set();
+  rows.forEach((r,i)=>{ seen.add(r.id);
+    let entry=rowEls.get(r.id);
+    if(!entry){ entry=makeRow(curTab,cols,r); rowEls.set(r.id,entry) }
+    fillRow(entry,r);
+    if(tb.children[i]!==entry.tr) tb.insertBefore(entry.tr,tb.children[i]||null);
+  });
+  for(const [id,entry] of [...rowEls]){ if(!seen.has(id)){ entry.tr.remove(); rowEls.delete(id) } }
+  refreshCalc();
+  const msg=$('emptyMsg'); if(msg){ msg.textContent=''; if(!rows.length) msg.append(el('p',{class:'empty',text:'Nenhum item nesta aba ainda. Use “+ Nova linha” para lançar o primeiro.'})) }
+}
+function addRow(tab){
+  const id=tab.s+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const rows=rowsOf(tab.s); const maxN=rows.reduce((m,r)=>Math.max(m,typeof r.n==='number'?r.n:0),0);
+  const d={aba:tab.s,ord:Date.now()}; if(!tab.fam) d.n=maxN+1;
+  setDoc(doc(itensCol(),id),d).then(()=>marcarAtualizado(true)).catch(failSave);
+  setTimeout(()=>{ const first=document.querySelector('tr[data-id="'+id+'"] input,tr[data-id="'+id+'"] select'); if(first) first.focus() },120);
+}
+
+function drawView(){
+  const v=$('view'); v.textContent=''; curTab=null;
+  if(state.tab==='CAPA') drawCapa(v);
+  else if(state.tab==='NOTAS') drawNotas(v);
+  else if(state.tab==='CODIGOS') drawCodigos(v);
+  else drawTab(v,tabDef(state.tab));
+}
+
+/* ---------- exportar Excel ---------- */
+async function exportar(){
+  if(!window.ExcelJS){ toast('A biblioteca de exportação não carregou. Recarregue a página.'); return }
+  $('btnXlsx').disabled=true; setStatus('Gerando…');
+  try{
+    const blob=await montarXlsx();
+    const lc=(state.capa.codigoLC||'').replace(/[^\w.-]+/g,'_');
+    const a=el('a',{href:URL.createObjectURL(blob),download:'Caderno_Especificacoes_Olimpo'+(lc?'_'+lc:'')+'.xlsx'});
+    document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    setStatus('Pronto');
+  }catch(e){ console.error(e); toast('Não foi possível gerar o Excel.'); setStatus('') }
+  $('btnXlsx').disabled=false;
+}
+async function montarXlsx(){
+  const wb=new ExcelJS.Workbook(); wb.calcProperties={fullCalcOnLoad:true};
+  const FN='Montserrat'; const f=(o)=>Object.assign({name:FN,size:8},o||{});
+  const light={style:'thin',color:{argb:'FFBFBFBF'}}, strong={style:'thin',color:{argb:'FF000000'}};
+  const maxRows=Math.max(0,...TABS.map(t=>rowsOf(t.s).length)); const N=Math.max(104,4+maxRows+4);
+  const bar=(ws,r,text,c1,c2)=>{ ws.mergeCells(r,c1,r,c2); const c=ws.getCell(r,c1); c.value=text; c.font=f({size:8,bold:true}); c.alignment={vertical:'bottom'}; for(let j=c1;j<=c2;j++) ws.getCell(r,j).border={bottom:strong}; ws.getRow(r).height=20 };
+  const title=(ws,text,n)=>{ ws.mergeCells(1,1,1,n); const c=ws.getCell(1,1); c.value=text; c.font=f({size:13,bold:true}); c.alignment={horizontal:'center',vertical:'middle'}; ws.getRow(1).height=26 };
+  const setup=(ws,rows)=>{ ws.views=[{showGridLines:false}]; ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}; if(rows) ws.pageSetup.printTitlesRow=rows };
+  // CAPA
+  let ws=wb.addWorksheet('CAPA'); setup(ws);
+  [3,28,22,50,20,3].forEach((w,i)=>ws.getColumn(i+1).width=w);
+  ws.mergeCells('B1:E1'); ws.getCell('B1').value='CADERNO DE ESPECIFICAÇÕES'; ws.getCell('B1').font=f({size:13,bold:true}); ws.getCell('B1').alignment={horizontal:'center',vertical:'middle'}; ws.getRow(1).height=26;
+  ws.mergeCells('B2:E2'); ws.getCell('B2').value='OLIMPO  ·  Retrofit e interiores comerciais'; ws.getCell('B2').font=f(); ws.getCell('B2').alignment={horizontal:'center'};
+  bar(ws,4,'DADOS DA OBRA',2,5); ws.getRow(5).height=6;
+  CAPA_FIELDS.forEach(([k,l],i)=>{ const r=6+i; const a=ws.getCell(r,2); a.value=l; a.font=f({bold:true}); a.border={bottom:light};
+    ws.mergeCells(r,3,r,5); for(let j=3;j<=5;j++) ws.getCell(r,j).border={bottom:light}; const c=ws.getCell(r,3); c.font=f();
+    const val=state.capa[k]||''; if(k==='data'&&val){ c.value=new Date(val+'T12:00:00'); c.numFmt='DD/MM/YYYY'; c.alignment={horizontal:'left'} } else c.value=val; });
+  ws.getCell('C11').dataValidation={type:'list',allowBlank:true,formulae:['"'+FASES.join(',')+'"']};
+  ws.getCell('C14').dataValidation={type:'list',allowBlank:true,formulae:['"'+SITUACAO.join(',')+'"']};
+  bar(ws,17,'HISTÓRICO DE REVISÕES',2,5);
+  ['Revisão','Data','O que mudou','Feito por'].forEach((h,i)=>{ const c=ws.getCell(18,2+i); c.value=h; c.font=f({bold:true}); c.border={bottom:strong}; c.alignment={horizontal:'center'} });
+  for(let i=0;i<12;i++){ const h=(state.hist[i]||{}); [h.rev,h.data,h.mudou,h.por].forEach((v,j)=>{ const c=ws.getCell(19+i,2+j); c.font=f({size:8}); c.border={bottom:light}; if(j===1&&v){ c.value=new Date(v+'T12:00:00'); c.numFmt='DD/MM/YYYY' } else c.value=v||null }) }
+  ws.getCell('B32').value='Legenda: célula branca = preencher; célula cinza claro = fórmula, não digitar.'; ws.getCell('B32').font=f();
+  ws.getCell('B33').value='Este caderno guarda só o quantitativo contado. O cálculo do quantitativo de compra fica em outra planilha.'; ws.getCell('B33').font=f();
+  // NOTAS
+  ws=wb.addWorksheet('NOTAS'); setup(ws,'1:2'); ws.getColumn(1).width=7; ws.getColumn(2).width=140;
+  title(ws,'NOTAS DE ESPECIFICAÇÃO',2); ws.getCell('A2').value='Diretrizes de execução para as obras do Olimpo. Valem para todos os itens deste caderno.'; ws.getCell('A2').font=f();
+  let r=4; notasAtuais().forEach(sec=>{ bar(ws,r,sec.t.toUpperCase(),1,2); r++; sec.itens.forEach((t,i)=>{ const a=ws.getCell(r,1); a.value=pad2(i+1); a.font=f({bold:true}); a.alignment={horizontal:'center',vertical:'top'}; a.border={bottom:light}; const b=ws.getCell(r,2); b.value=t; b.font=f(); b.alignment={wrapText:true,vertical:'top'}; b.border={bottom:light}; ws.getRow(r).height=t.length<120?16:30; r++ }); r++ });
+  // CÓDIGOS
+  ws=wb.addWorksheet('CÓDIGOS'); setup(ws,'1:2'); ws.getColumn(1).width=14; ws.getColumn(2).width=95; ws.getColumn(3).width=12;
+  title(ws,'CODIFICAÇÃO',3); ws.getCell('A2').value='Acabamentos usam a família do template ArchiCAD. Os demais itens usam a sigla da aba.'; ws.getCell('A2').font=f();
+  r=4; CODIGOS.forEach(row=>{ if(row[0]==='h'){ bar(ws,r,row[1].toUpperCase(),1,3) } else if(row[0]==='r'){ ws.mergeCells(r,2,r,3); const a=ws.getCell(r,1); a.value='Regra'; a.font=f({bold:true}); a.border={bottom:light}; const b=ws.getCell(r,2); b.value=row[2]; b.font=f(); b.alignment={wrapText:true,vertical:'top'}; ws.getCell(r,3).border={bottom:light}; b.border={bottom:light}; ws.getRow(r).height=row[2].length>110?38:15 } else { row.forEach((v,j)=>{ const c=ws.getCell(r,1+j); c.value=j===2?'Aba '+v:v; c.font=f({bold:j===0}); c.border={bottom:light}; c.alignment={wrapText:true,vertical:'top'} }) } r++ });
+  // disciplinas
+  TABS.forEach(tab=>{
+    const cols=colDefs(tab).filter(c=>c.kind!=='alert'); const hasAlert=!!tab.fam; const n=cols.length+(hasAlert?1:0);
+    const w=wb.addWorksheet(tab.s); setup(w,'1:4');
+    title(w,'ESPECIFICAÇÕES - '+tab.t.toUpperCase(),n);
+    w.getCell('A2').value={formula:'"Código LC : "&CAPA!$C$6&"          Edifício : "&CAPA!$C$7&"          Data : "&IF(CAPA!$C$12="","",TEXT(CAPA!$C$12,"dd/mm/yyyy"))'}; w.getCell('A2').font=f();
+    bar(w,3,tab.d,1,n);
+    const allCols=cols.concat(hasAlert?[{k:'_alert',label:'Alerta',w:13,kind:'alert'}]:[]);
+    const idx={}; allCols.forEach((c,j)=>{ idx[c.k]=j+1; w.getColumn(j+1).width=Math.round(c.w*1.12*10)/10;
+      const h=w.getCell(4,j+1); h.value=c.label; h.font=f({bold:true}); h.border={bottom:strong}; h.alignment={wrapText:true,horizontal:'center',vertical:'middle'} });
+    w.getRow(4).height=42;
+    const rows=rowsOf(tab.s);
+    for(let i=0;i<N-4;i++){ const rr=5+i; const rec=rows[i]||{};
+      allCols.forEach((c,j)=>{ const cell=w.getCell(rr,j+1); cell.font=f(); cell.border={bottom:light}; cell.alignment={wrapText:true,vertical:'top'};
+        if(c.kind==='calc'||c.kind==='alert'){ cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF5F5F5'}}; return }
+        const v=rec[c.k]; if(v!==undefined&&v!==null&&v!=='') cell.value=v;
+        if(c.k==='n') cell.numFmt='00'; if(c.k==='qtd'){ cell.numFmt='#,##0.##'; cell.alignment={horizontal:'right',vertical:'top'} } });
+      if(tab.fam){
+        w.getCell(rr,3).value={formula:'IF(OR($A'+rr+'="",$B'+rr+'=""),"",$A'+rr+'&"_"&TEXT($B'+rr+',"00"))'};
+        const base='COUNTIF(REV!$B$5:$B$'+N+',$B'+rr+')+COUNTIF(PIN!$B$5:$B$'+N+',$B'+rr+')+COUNTIFS(ACE!$B$5:$B$'+N+',$B'+rr+',ACE!$A$5:$A$'+N+',"VID")+COUNTIFS(ACE!$B$5:$B$'+N+',$B'+rr+',ACE!$A$5:$A$'+N+',"PER")>1';
+        const fa=tab.s==='ACE'?'IF($B'+rr+'="","",IF($A'+rr+'="ACE",IF(COUNTIFS($B$5:$B$'+N+',$B'+rr+',$A$5:$A$'+N+',"ACE")>1,"Nº repetido",""),IF('+base+',"Nº repetido","")))':'IF($B'+rr+'="","",IF('+base+',"Nº repetido",""))';
+        w.getCell(rr,idx._alert).value={formula:fa};
+      } else { w.getCell(rr,2).value={formula:'IF($A'+rr+'="","","'+tab.s+'_"&TEXT($A'+rr+',"00"))'} }
+      if(tab.fam) w.getCell(rr,1).dataValidation={type:'list',allowBlank:true,formulae:['"'+tab.fam.join(',')+'"']};
+      w.getCell(rr,idx.un).dataValidation={type:'list',allowBlank:true,formulae:['"'+UNID.join(',')+'"']};
+      w.getCell(rr,idx.eq).dataValidation={type:'list',allowBlank:true,formulae:['"'+EQUIPES.join(',')+'"']};
+      w.getCell(rr,idx.qtd).dataValidation={type:'decimal',operator:'greaterThanOrEqual',allowBlank:true,formulae:[0],showErrorMessage:true,errorTitle:'Quantidade',error:'Digite um número maior ou igual a zero.'};
+    }
+    w.views=[{showGridLines:false,state:'frozen',xSplit:tab.fam?3:2,ySplit:4}];
+    w.autoFilter={from:{row:4,column:1},to:{row:N,column:n}};
+  });
+  const buf=await wb.xlsx.writeBuffer();
+  return new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+/* ---------- navegação ---------- */
+function rota(){
+  if(!state.user) return;
+  const m=location.hash.match(/^#\/c\/([\w-]+)/);
+  if(m){ if(state.cid!==m[1]) abrirCaderno(m[1]) } else abrirLista();
+}
+function init(){
+  $('btnXlsx').onclick=exportar;
+  $('btnVoltar').onclick=()=>{ location.hash='#/' };
+  $('btnSair').onclick=()=>signOut(auth);
+  window.addEventListener('beforeunload',e=>{ if(pend.size){ e.preventDefault(); e.returnValue='' } });
+  if(!configurado){ drawSetup(); return }
+  window.addEventListener('hashchange',rota);
+  onAuthStateChanged(auth,async user=>{
+    if(user&&!(user.email||'').toLowerCase().endsWith('@'+DOMINIO)){
+      await signOut(auth); drawLogin('A conta '+user.email+' não é do escritório. Entre com um e-mail @'+DOMINIO+'.'); return;
+    }
+    state.user=user; pararListeners(); state.cid=null; drawHeader();
+    if(!user){ setStatus(''); drawLogin(); return }
+    rota();
+  });
+}
+init();
+</script>
+</body>
+</html>

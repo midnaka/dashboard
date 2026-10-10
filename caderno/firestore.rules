@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Regras de segurança do Caderno de Especificações.
+// Só entra quem fez login com um e-mail do escritório (verificado pelo Google).
+//
+// TROQUE "seudominio[.]com[.]br" pelo domínio do escritório, mantendo os
+// colchetes em volta de cada ponto. Exemplo: olimpo.com.br vira olimpo[.]com[.]br
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function daEquipe() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@seudominio[.]com[.]br$');
+    }
+
+    match /cadernos/{caderno} {
+      allow read, write: if daEquipe();
+
+      match /itens/{item} {
+        allow read, write: if daEquipe();
+      }
+    }
+  }
+}
