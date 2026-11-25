@@ -1,0 +1,4 @@
+Previews estaticos da janela (arquivos .sld).
+Nomes esperados: COPA.sld, BANHEIRO.sld, REUNIAO.sld, ESPERA.sld, OPERACAO.sld
+Para criar: monte o layout de exemplo na tela, enquadre com ZOOM e rode o comando MSLIDE.
+Se o arquivo nao existir, a janela mostra um retangulo cinza no lugar.

@@ -1,0 +1,2 @@
+Coloque aqui os arquivos INSERTML.lsp e MLTEXT.lsp.
+O OLIMPO.lsp carrega os dois automaticamente.
